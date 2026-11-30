@@ -1,0 +1,730 @@
+
+<!doctype html>
+<html>
+<head>
+
+
+
+<!--<link rel="icon" href="<?=base_url()?>assets/images/favicon/dragon.png" type="image/png"> -->
+<?php
+   $page_title = $page_name;
+   if (strlen($page_name) == 0)
+       $page_title = $course_name;
+   else
+       $page_title = $page_name . ' : ' . $course_name; 
+?>
+<title></title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Open+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<script type="text/javascript"
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+</script>
+
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  skipStartupTypeset: true,
+  showProcessingMessages: false,
+  tex2jax: {
+    inlineMath: [['$','$'], ['\\(','\\)']],
+    processEscapes: true
+  }
+});
+</script>
+
+<!-- NOTE(kayvonf): place at end to override 3rd party tools -->
+<link rel="stylesheet" type="text/css" href="/cs149/fall25content/static/css/main.css">
+
+</head>
+<body>
+
+<div id="modal_overlay"></div>
+
+<div class="main_container">
+
+<div class="topbar">
+<div class="topbar_left"><a href="/cs149/fall25/">[Home]</a></div>
+<!-- <div class="topbar_left"><a href="/cs149/fall25/newsfeed">[Feed]</a></div> -->
+<div class="topbar_left"><a href="/cs149/fall25/courseinfo">[Course Info]</a></div>
+<div class="topbar_left"><a href="/cs149/fall25/lecture/">[Lectures/Readings]</a></div>
+
+
+
+
+<div class="topbar_right">
+
+
+<a href="/cs149/fall25/students/login">[Login]</a>
+
+
+</div>
+
+</div>
+
+<div class="content_container">
+
+<!-- end of header -->
+
+
+
+
+<div class="home_container">
+
+<div style="font-size: 12pt; padding: 10px 0px 0px 0px;" class="home_title">Stanford CS149, Fall 2025</div>
+<div style="padding-top: 0px; padding-bottom: 5px;" class="home_title">PARALLEL COMPUTING</div>
+
+<p style="padding-bottom: .15em">
+From smart phones, to multi-core CPUs, to GPUs, to AI accelerators, to
+the world's largest supercomputers and web sites, parallel processing
+is ubiquitous in modern computing. The goal of this course is to
+provide a deep understanding of the fundamental principles and
+engineering trade-offs involved in designing modern parallel computing
+systems as well as to teach parallel programming techniques necessary
+to effectively utilize these machines. Because writing good parallel
+programs requires an understanding of key machine performance
+characteristics, this course will cover both parallel hardware and
+software design.</p>
+
+<div class="overview_main_item overview_ruled_element">Basic Info</div>
+
+<div style="padding-bottom: 15px;">
+  <div>Time: Tues/Thurs 10:30-11:50am</div>
+  <div>Location: NVIDIA Auditorium</div>
+<div>Instructors: <a href="http://graphics.stanford.edu/~kayvonf">Kayvon Fatahalian</a> and <a href="https://engineering.stanford.edu/people/kunle-olukotun">Kunle Olukotun</a></div>
+
+<div style="padding-top:1em;">See the <a href="/cs149/fall25/courseinfo">course info</a> page for more info on policies and logistics.</div>
+
+</div>
+
+<div class="overview_main_item overview_ruled_element">Fall 2025 Schedule</div>
+
+<table>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Sep 23
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/efficiency/">
+              <span class="bold_text">Why Parallelism? Why Efficiency?</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Challenges of parallelizing code, motivations for parallel chips, processor basics </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Sep 25
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/multicore1/">
+              <span class="bold_text">A Modern Multi-Core Processor (Part I)</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Forms of parallelism: multi-core, SIMD, and multi-threading </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Sep 30
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/multicore2/">
+              <span class="bold_text">Modern Multi-Core Architecture (Part II) + ISPC Programming Abstractions</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Finish up multi-threaded and latency vs. bandwidth. ISPC programming, abstraction vs. implementation </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 02
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/thoughtprocess/">
+              <span class="bold_text">Parallelizing Code: An Example Thought Process</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Process of parallelizing a program in data parallel and shared address space models </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 07
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/perfopt1/">
+              <span class="bold_text">Program Optimization 1: Work Distribution and Scheduling</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Achieving good work distribution while minimizing overhead, scheduling Cilk programs with work stealing </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 09
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/perfopt2/">
+              <span class="bold_text">Program Optimization 2: Locality and Communication</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Message passing, async vs. blocking sends/receives, pipelining, increasing arithmetic intensity, avoiding contention </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 14
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/gpuarch/">
+              <span class="bold_text">GPU Architecture and CUDA Programming</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> CUDA programming abstractions, and how they are implemented on modern GPUs </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 16
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/dataparallel/">
+              <span class="bold_text">Data-Parallel Thinking</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Data-parallel operations like map, reduce, scan, prefix sum, groupByKey </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 21
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/dnninference/">
+              <span class="bold_text">Efficiently Evaluating DNNs on GPUs: Transformers and ConvNets</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Efficiently scheduling DNN layers, mapping convs to matrix-multiplication, transformers, layer fusion </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 23
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/accelerators/">
+              <span class="bold_text">Hardware Specialization</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Energy-efficient computing, motivation for and design of hardware accelerators. Case study on DNN accelerator design. </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 28
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/proghardware/">
+              <span class="bold_text">Programming Systems for Specialized Hardware</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Modern trends and programming systems for creating specialized hardware </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Oct 30
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/aidatacenter/">
+              <span class="bold_text">Mapping AI Applications to the Datacenter Computer</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> How modern AI applications are served at datacenter scale </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Nov 04
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <span class="bold_text">Democracy Day (no class)</span>
+            
+          </div>
+          <div class="small_text colored_text"> Attend Stanford&#x27;s many events! </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Nov 06
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/aiperfoptimization/">
+              <span class="bold_text">Domain-Specific Programming Systems and AI-Driven Performance Optimization</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Domain-specific programming abstractions for writing high-performance code, automatic program optimization, with a focus on optimization driven by AI agents </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Nov 11
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/cachecoherence/">
+              <span class="bold_text">Cache Coherence</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Invalidation-based coherence using MSI and MESI, false sharing </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Nov 13
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/sync_consistency/">
+              <span class="bold_text">Implementing Synchronization + Memory Consistency</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Fine-grained synchronization via locks, motivation for relaxed consistency, implications to programmers. </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Nov 18
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <span class="bold_text">Midterm Exam (no class)</span>
+            
+          </div>
+          <div class="small_text colored_text"> This will be an evening exam, so there&#x27;s no class </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Nov 20
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/finegrainedsync/">
+              <span class="bold_text">Fine-Grained Locking and Lock-Free Programming</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Fine-grained synchronization via locks, basics of lock-free programming: single-reader/writer queues, lock-free stacks, the ABA problem </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Dec 02
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/transactions/">
+              <span class="bold_text">Transactional Memory (Part I)</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Motivation for transactions, design space of transactional memory implementations, STM and HTM basics </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Dec 04
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <a href="/cs149/fall25/lecture/wrapup/">
+              <span class="bold_text">Transactional Memory (Part II) + Ask Me Anything with Kunle and Kayvon</span>
+            </a>
+            
+          </div>
+          <div class="small_text colored_text"> Suggestions for post cs149 topics. AMA with the course staff. </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td class="schedule_date">
+     Dec 11
+</td>
+
+<td class="schedule_lecture">
+     <div>
+        <td class="schedule_lecture">
+          <div>
+            
+            <span class="bold_text">Final Exam</span>
+            
+          </div>
+          <div class="small_text colored_text"> Held from 3:30-6:30pm </div>
+        </td>
+     </div>
+</td>
+
+</tr>
+
+
+
+</table>
+
+<div class="overview_main_item overview_ruled_element">Lecture Videos</div>
+
+<p>We cannot distribute lecture videos to the public this year, but videos from a prior version of the course (2023) are available on <a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMp7MTFr4hQsDEcX7Bx6Odp">Stanford's Youtube Channel</a>.
+</p>
+
+
+<div class="overview_main_item overview_ruled_element">Programming Assignments</div>
+<table>
+<tbody><tr>
+<td class="schedule_date">Oct 6</td><td class="schedule_lecture">
+<a href="https://github.com/stanford-cs149/asst1">Assignment 1: Analyzing Parallel Program Performance on a Quad-Core CPU</a>
+</td>
+</tr>
+
+<tr>
+<td class="schedule_date">Oct 16</td><td class="schedule_lecture">
+<a href="https://github.com/stanford-cs149/asst2">Assignment 2: Scheduling Task Graphs on a Multi-Core CPU</a>
+</td>
+</tr>
+
+<tr>
+ <td class="schedule_date">Oct 30</td><td class="schedule_lecture">
+<a href="https://github.com/stanford-cs149/asst3">Assignment 3: A Circle Renderer in CUDA</a>
+ </td>
+</tr>
+
+<tr>
+ <td class="schedule_date">Nov 13</td><td class="schedule_lecture">
+ <a href="https://github.com/stanford-cs149/asst4-trainium2">Assignment 4: Fused Conv+MaxPool on the Trainium2 Accelerator</a>
+ </td>
+</tr>
+
+<tr>
+ <td class="schedule_date">Dec 4</td><td class="schedule_lecture">
+ <a href="https://github.com/stanford-cs149/asst5-kernels">Assignment 5: Make the World's Fastest CUDA Kernels</a>
+ </td>
+</tr>
+
+</tbody></table>
+
+
+
+
+<div class="overview_main_item overview_ruled_element">Written Assignments</div>
+
+<table>
+<tbody>
+
+<tr>
+<td class="schedule_date">Oct 9</td><td class="schedule_lecture">
+ <a href="/cs149/fall25content/static/pdfs/written_asst1.pdf">
+  Written Assignment 1
+</a>
+</td>
+</tr>
+
+<tr>
+<td class="schedule_date">Oct 21</td><td class="schedule_lecture">
+<a href="/cs149/fall25content/static/pdfs/written_asst2.pdf">
+  Written Assignment 2
+</a>
+</td>
+</tr>
+
+<tr>
+<td class="schedule_date">Nov 6</td><td class="schedule_lecture">
+ <a href="/cs149/fall25content/static/pdfs/written_asst3.pdf">
+  Written Assignment 3
+</a>
+</td>
+</tr>
+
+<tr>
+<td class="schedule_date">Dec 3</td><td class="schedule_lecture">
+ <a href="/cs149/fall25content/static/pdfs/written_asst4.pdf">
+  Written Assignment 4
+</a>
+</td>
+</tr>
+
+</tbody></table>
+
+<div>&nbsp;</div>
+<div>&nbsp;</div>
+
+</div>  <!-- end of home_container -->
+
+
+
+<!-- <p>&nbsp;</p>
+<hr size="1">
+<p>&nbsp;</p>
+-->
+
+
+
+</div>  <!-- end of content_container (defined in header.html) -->
+</div>  <!-- end main_container (defined in header.html) -->
+
+</body>
+</html>
+
+

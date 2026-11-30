@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why GPUs Keep Thousands of Extra Threads Active Just to Hide Memory Wait — Stanford CS149 (Parallel Computing)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS149 (Parallel Computing)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs149-latency-hiding · waiting_or_movement</div>
+      <h1>Why GPUs Keep Thousands of Extra Threads Active Just to Hide Memory Wait</h1>
+      <p class="sd-lead">How can a GPU stay 100% busy when fetching a single number from memory takes hundreds of clock ticks?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> wait, switch, ready, desk, busy</p>
+        <p>Waiting hundreds of ticks for one memory fetch would leave a single worker idle most of the day. Instead, keep dozens of separate jobs laid out ready on a wide desk. The instant one job hits a memory wait, switch in one tick to another ready job so the math hands stay busy.</p>
+        <p><strong>What flips the answer:</strong> If each job takes up too much desk space, too few jobs fit at once and every job ends up waiting on memory together.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Throughput processors (GPUs) keep dozens of runnable thread contexts resident in large on-chip register files and switch to a ready warp in one clock cycle whenever the active warp stalls on memory.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>By overlapping one warp&#x27;s 400-cycle memory fetch with other warps&#x27; math instructions, the arithmetic units stay saturated without needing giant out-of-order CPU caches.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>DRAM latency takes hundreds of clock cycles; hiding latency via fast context switching trades single-thread latency for massive aggregate throughput.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>A chess grandmaster playing 40 boards simultaneously—while 39 opponents are thinking, the grandmaster is always making a move on the one board that is ready.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If a kernel uses too many registers per thread, fewer warps fit on the core, leaving too few ready warps to cover the memory stall and dropping utilization.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> A short-order cook grilling ten burgers while twenty fries are in the fryer instead of staring at one burger until it finishes.</p>
+        <p><strong>What the analogy does not preserve:</strong> A cook still pays seconds to walk between stations, whereas GPU hardware stores all active warp registers on-chip for zero-cycle switching.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A programmer launches a GPU kernel with only 4 threads per streaming multiprocessor, each fetching random memory addresses. Why is the GPU 95% idle even though memory bandwidth is barely used?</p>
+        <p><strong>Same mechanism:</strong> Low occupancy leaves too few runnable warps to hide 400-cycle memory latency.</p>
+        <p><strong>Strong answer:</strong> Identifies insufficient thread occupancy to hide memory latency and recommends launching more warps / reducing per-thread register pressure.</p>
+        <p><strong>Partial answer:</strong> Says 4 threads is too few for a GPU without explaining latency hiding via zero-cycle warp switching.</p>
+        <p><strong>Misconception:</strong> Thinks GPUs make individual memory fetches faster than CPUs.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Latency hiding (hardware multithreading)</strong></td><td>Covering long memory-fetch stalls by switching in one cycle to another resident ready warp.</td></tr><tr><td><strong>Occupancy</strong></td><td>The fraction of maximum active warps resident on a GPU core, bounded by register and shared-memory usage.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/stanford-cs149-home.html</code> (SHA-256: <code>d23b6d1b7b573cc0...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers throughput-oriented GPU latency hiding from Stanford CS149; latency-sensitive single-thread jobs still run faster on CPUs.</p>
+        <ul><li><code>raw-material/sources/stanford-cs149-home.html: Multi-threading, latency hiding, and GPU execution</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS149: Parallel Computing</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

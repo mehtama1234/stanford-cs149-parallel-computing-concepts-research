@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Two Threads Editing Different Variables Can Still Stall Each Other — Stanford CS149 (Parallel Computing)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS149 (Parallel Computing)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs149-false-sharing · waiting_or_movement</div>
+      <h1>Why Two Threads Editing Different Variables Can Still Stall Each Other</h1>
+      <p class="sd-lead">How can two threads updating completely separate array slots slow each other down as if they shared a lock?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> page, slot, snatch, pad, wait</p>
+        <p>Chips move memory in fixed 64-byte pages rather than single numbers. If two workers update different slots sitting side by side on the exact same page, the hardware must snatch ownership of that whole page back and forth on every write. Adding empty pad space or using private totals eliminates the wait.</p>
+        <p><strong>What flips the answer:</strong> If both workers only read the shared page and never write to it, every core keeps its own copy with zero snatching.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Padding per-thread counters to separate 64-byte cache lines (or accumulating in local stack variables) stops independent threads from writing into the same hardware cache line.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Cache coherence hardware tracks ownership at 64-byte line granularity, not per variable; placing two threads&#x27; counters on one line forces constant invalidation ping-pong across cores.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Even with zero software locks and completely separate variables, hardware cache-line ping-pong serializes multi-core writes across the interconnect.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Two editors correcting completely different sentences printed on the same physical page of a book—they still have to snatch the single page back and forth on every single word.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>Pad each thread&#x27;s counter by 64 bytes so each sits on its own cache line, and multi-core throughput jumps immediately with zero logic changes.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Two cooks sharing one small cutting board for completely different vegetables and constantly bumping elbows.</p>
+        <p><strong>What the analogy does not preserve:</strong> Cooks notice elbow bumps immediately, whereas false sharing produces zero software errors or lock contention alerts—only mysterious slowdowns.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> An 8-thread histogram writes into an `int counts[8]` array where thread `i` only increments `counts[i]`. Running on 8 cores is slower than 1 core. Why, and what 1-line fix solves it?</p>
+        <p><strong>Same mechanism:</strong> All 8 integers (32 bytes) sit inside one single 64-byte cache line, triggering continuous coherence invalidation ping-pong.</p>
+        <p><strong>Strong answer:</strong> Diagnoses false sharing on a single 64-byte cache line and fixes it by accumulating in a thread-local variable (or padding each slot to 64 bytes).</p>
+        <p><strong>Partial answer:</strong> Suggests using local variables without explaining 64-byte cache-line coherence ownership.</p>
+        <p><strong>Misconception:</strong> Thinks separate array indices are automatically conflict-free on multicore hardware.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>False sharing</strong></td><td>Cache-coherence ping-pong caused by multiple cores writing to distinct variables that happen to occupy the same 64-byte cache line.</td></tr><tr><td><strong>Cache coherence (MESI)</strong></td><td>Hardware protocol guaranteeing only one core holds exclusive write ownership of a cache line at a time.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/stanford-cs149-home.html</code> (SHA-256: <code>d23b6d1b7b573cc0...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers shared-memory coherence on x86/ARM multicores from Stanford CS149.</p>
+        <ul><li><code>raw-material/sources/stanford-cs149-home.html: Snooping cache coherence and false sharing</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS149: Parallel Computing</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

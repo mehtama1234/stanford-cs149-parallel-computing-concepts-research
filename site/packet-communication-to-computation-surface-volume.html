@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Square Grid Partitions Cut Boundary Messages Compared to Thin Strips — Stanford CS149 (Parallel Computing)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS149 (Parallel Computing)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs149-surface-to-volume · waiting_or_movement</div>
+      <h1>Why Square Grid Partitions Cut Boundary Messages Compared to Thin Strips</h1>
+      <p class="sd-lead">When splitting a giant grid simulation across 16 computers, why do 4-by-4 square tiles beat 16 skinny horizontal strips?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> edge, inside, square, strip, talk</p>
+        <p>Each computer only needs to talk to its neighbors about cells touching the shared edge, while doing math on every cell inside. Skinny strips have huge edges and very little inside, so computers spend most of their time talking. Compact square blocks shrink the edge for the exact same inside work.</p>
+        <p><strong>What flips the answer:</strong> If every cell must talk to every other cell across the whole grid regardless of distance, square shapes cannot cut the talk.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>2D/3D spatial simulations partition domains into compact squares or cubes (2D/3D blocking) instead of thin 1D slabs across processors.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Compute scales with a tile&#x27;s interior volume while neighbor communication scales only with its perimeter surface, so compact squares minimize the communication-to-computation ratio.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>As cluster size grows, thin 1D strips spend almost all time exchanging ghost-cell boundaries over the network instead of updating interior cells.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Fencing four square pastures uses far less shared fence wire per acre of grass than slicing the farm into four long skinny bowling-alley strips.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If every cell depends on every other cell globally (all-to-all interaction with no spatial locality), compact squares do not reduce communication volume.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Four roommates dividing a square garden into four corner squares instead of four long skinny rows so they have fewer shared borders to fence.</p>
+        <p><strong>What the analogy does not preserve:</strong> In real clusters, network latency also penalizes message count: 2D blocks talk to 4 neighbors instead of 2, so for very small grids latency can favor 1D strips.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A 2D weather grid of 1024x1024 cells runs on 16 nodes. Compare total border cells exchanged per step for 16 horizontal strips (64x1024) versus 4x4 squares (256x256).</p>
+        <p><strong>Same mechanism:</strong> Each strip exchanges 2*1024 = 2048 border cells, whereas each square exchanges only 4*256 = 1024 border cells—cutting communication in half.</p>
+        <p><strong>Strong answer:</strong> Computes perimeter-to-area ratio (2048 vs 1024 border cells per node) and explains surface-to-volume communication scaling.</p>
+        <p><strong>Partial answer:</strong> Picks 4x4 squares intuitively without comparing border perimeter against interior area.</p>
+        <p><strong>Misconception:</strong> Assumes any equal-area split requires the same amount of neighbor communication.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Surface-to-volume ratio</strong></td><td>The ratio of communicated boundary cells to computed interior cells in a parallel domain decomposition.</td></tr><tr><td><strong>Ghost cells (halo exchange)</strong></td><td>Neighboring border values copied between processors before each stencil update step.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/stanford-cs149-home.html</code> (SHA-256: <code>d23b6d1b7b573cc0...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers nearest-neighbor stencil partitioning from Stanford CS149; assumes bandwidth dominates over message-count latency.</p>
+        <ul><li><code>raw-material/sources/stanford-cs149-home.html: Locality, communication-to-computation ratio, and grid partitioning</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS149: Parallel Computing</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

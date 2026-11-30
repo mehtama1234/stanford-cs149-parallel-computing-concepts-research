@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cs149-false-sharing",
+  "title": "Why Two Threads Editing Different Variables Can Still Stall Each Other",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/stanford-cs149-home.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"
+  },
+  "why_ladder": {
+    "what_changed": "Padding per-thread counters to separate 64-byte cache lines (or accumulating in local stack variables) stops independent threads from writing into the same hardware cache line.",
+    "why_it_helps": "Cache coherence hardware tracks ownership at 64-byte line granularity, not per variable; placing two threads' counters on one line forces constant invalidation ping-pong across cores.",
+    "why_that_matters": "Even with zero software locks and completely separate variables, hardware cache-line ping-pong serializes multi-core writes across the interconnect.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Two editors correcting completely different sentences printed on the same physical page of a book—they still have to snatch the single page back and forth on every single word.",
+    "disproof_test": "Pad each thread's counter by 64 bytes so each sits on its own cache line, and multi-core throughput jumps immediately with zero logic changes."
+  },
+  "mml": {
+    "question_and_purpose": "How can two threads updating completely separate array slots slow each other down as if they shared a lock?",
+    "everyday_words": [
+      "page",
+      "slot",
+      "snatch",
+      "pad",
+      "wait"
+    ],
+    "layer_1_plain_answer": "Chips move memory in fixed 64-byte pages rather than single numbers. If two workers update different slots sitting side by side on the exact same page, the hardware must snatch ownership of that whole page back and forth on every write. Adding empty pad space or using private totals eliminates the wait.",
+    "answer_changing_condition": "If both workers only read the shared page and never write to it, every core keeps its own copy with zero snatching.",
+    "familiar_situation": "Two cooks sharing one small cutting board for completely different vegetables and constantly bumping elbows.",
+    "what_analogy_does_not_preserve": "Cooks notice elbow bumps immediately, whereas false sharing produces zero software errors or lock contention alerts—only mysterious slowdowns.",
+    "transfer": {
+      "unfamiliar_puzzle": "An 8-thread histogram writes into an `int counts[8]` array where thread `i` only increments `counts[i]`. Running on 8 cores is slower than 1 core. Why, and what 1-line fix solves it?",
+      "same_mechanism_note": "All 8 integers (32 bytes) sit inside one single 64-byte cache line, triggering continuous coherence invalidation ping-pong."
+    },
+    "rubric": {
+      "strong": "Diagnoses false sharing on a single 64-byte cache line and fixes it by accumulating in a thread-local variable (or padding each slot to 64 bytes).",
+      "partial": "Suggests using local variables without explaining 64-byte cache-line coherence ownership.",
+      "misconception": "Thinks separate array indices are automatically conflict-free on multicore hardware."
+    },
+    "precise_terms": [
+      {
+        "term": "False sharing",
+        "plain_meaning": "Cache-coherence ping-pong caused by multiple cores writing to distinct variables that happen to occupy the same 64-byte cache line."
+      },
+      {
+        "term": "Cache coherence (MESI)",
+        "plain_meaning": "Hardware protocol guaranteeing only one core holds exclusive write ownership of a cache line at a time."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/stanford-cs149-home.html: Snooping cache coherence and false sharing"
+      ],
+      "evidence_boundaries": "Covers shared-memory coherence on x86/ARM multicores from Stanford CS149.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

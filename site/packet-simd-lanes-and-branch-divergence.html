@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why If-Else Branches Waste Parallel Lanes on Vector and GPU Hardware — Stanford CS149 (Parallel Computing)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS149 (Parallel Computing)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs149-simd-divergence · boundary_constraint</div>
+      <h1>Why If-Else Branches Waste Parallel Lanes on Vector and GPU Hardware</h1>
+      <p class="sd-lead">Why can a simple if-else check inside a GPU loop cut your speed in half even though each item only runs one side?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> row, order, split, idle, group</p>
+        <p>Fast chips save space by having one boss shout the exact same order to a whole row of workers at once. When a split sends half the row down one path and half down another, the boss must run both paths one after the other while half the row sits idle. Sorting similar items into the same group eliminates idle seats.</p>
+        <p><strong>What flips the answer:</strong> If every worker in the same row takes the exact same branch, zero seats sit idle and the check costs almost nothing.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>SIMD/SIMT hardware shares one instruction decoder across 8–32 arithmetic lanes so one instruction drives all lanes in lockstep.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Amortizing instruction fetch and decode over 32 lanes packs far more math units per square millimeter of silicon than 32 independent CPU cores.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (boundary_constraint)</div><p>Whenever lanes inside one lockstep group take different if/else branches, the hardware must execute both paths sequentially while masking off idle lanes, slashing utilization.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>A drill sergeant shouting one command to a row of 32 soldiers: if half need to march left and half need to march right, one half must stand frozen while the other half moves.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If you sort or group work items so all 32 lanes in a warp take the same branch, full 32x throughput returns immediately.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> A tour guide leading 32 visitors who must stop at both the gift shop and the cafe because half the group wants each one.</p>
+        <p><strong>What the analogy does not preserve:</strong> Tourists could split up and meet later, whereas lockstep GPU lanes physically share one instruction stream and cannot diverge independently inside a warp.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A ray tracer assigns adjacent pixels to one 32-lane GPU warp. Rays hitting a smooth wall run fast, while rays bouncing randomly off foliage run 4x slower. Why?</p>
+        <p><strong>Same mechanism:</strong> Incoherent bounce directions cause branch divergence across lanes in the same warp, serializing execution.</p>
+        <p><strong>Strong answer:</strong> Identifies warp branch divergence from incoherent ray paths and recommends sorting/compacting rays by material or direction before shading.</p>
+        <p><strong>Partial answer:</strong> Says foliage is harder to compute without connecting to lockstep SIMD lane masking.</p>
+        <p><strong>Misconception:</strong> Thinks each GPU thread has its own independent instruction fetch unit like a full CPU core.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>SIMD / SIMT warp</strong></td><td>A lockstep group of arithmetic lanes executing one shared instruction stream simultaneously.</td></tr><tr><td><strong>Branch divergence</strong></td><td>Throughput loss when lanes in the same warp take different control-flow paths and must be masked sequentially.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/stanford-cs149-home.html</code> (SHA-256: <code>d23b6d1b7b573cc0...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers SIMD/SIMT execution from Stanford CS149; newer GPUs allow finer thread scheduling but still pay lane-utilization penalties on divergent branches.</p>
+        <ul><li><code>raw-material/sources/stanford-cs149-home.html: Modern multi-core processors, SIMD, and GPU architecture</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS149: Parallel Computing</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

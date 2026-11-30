@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cs149-latency-hiding",
+  "title": "Why GPUs Keep Thousands of Extra Threads Active Just to Hide Memory Wait",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/stanford-cs149-home.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"
+  },
+  "why_ladder": {
+    "what_changed": "Throughput processors (GPUs) keep dozens of runnable thread contexts resident in large on-chip register files and switch to a ready warp in one clock cycle whenever the active warp stalls on memory.",
+    "why_it_helps": "By overlapping one warp's 400-cycle memory fetch with other warps' math instructions, the arithmetic units stay saturated without needing giant out-of-order CPU caches.",
+    "why_that_matters": "DRAM latency takes hundreds of clock cycles; hiding latency via fast context switching trades single-thread latency for massive aggregate throughput.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "A chess grandmaster playing 40 boards simultaneously—while 39 opponents are thinking, the grandmaster is always making a move on the one board that is ready.",
+    "disproof_test": "If a kernel uses too many registers per thread, fewer warps fit on the core, leaving too few ready warps to cover the memory stall and dropping utilization."
+  },
+  "mml": {
+    "question_and_purpose": "How can a GPU stay 100% busy when fetching a single number from memory takes hundreds of clock ticks?",
+    "everyday_words": [
+      "wait",
+      "switch",
+      "ready",
+      "desk",
+      "busy"
+    ],
+    "layer_1_plain_answer": "Waiting hundreds of ticks for one memory fetch would leave a single worker idle most of the day. Instead, keep dozens of separate jobs laid out ready on a wide desk. The instant one job hits a memory wait, switch in one tick to another ready job so the math hands stay busy.",
+    "answer_changing_condition": "If each job takes up too much desk space, too few jobs fit at once and every job ends up waiting on memory together.",
+    "familiar_situation": "A short-order cook grilling ten burgers while twenty fries are in the fryer instead of staring at one burger until it finishes.",
+    "what_analogy_does_not_preserve": "A cook still pays seconds to walk between stations, whereas GPU hardware stores all active warp registers on-chip for zero-cycle switching.",
+    "transfer": {
+      "unfamiliar_puzzle": "A programmer launches a GPU kernel with only 4 threads per streaming multiprocessor, each fetching random memory addresses. Why is the GPU 95% idle even though memory bandwidth is barely used?",
+      "same_mechanism_note": "Low occupancy leaves too few runnable warps to hide 400-cycle memory latency."
+    },
+    "rubric": {
+      "strong": "Identifies insufficient thread occupancy to hide memory latency and recommends launching more warps / reducing per-thread register pressure.",
+      "partial": "Says 4 threads is too few for a GPU without explaining latency hiding via zero-cycle warp switching.",
+      "misconception": "Thinks GPUs make individual memory fetches faster than CPUs."
+    },
+    "precise_terms": [
+      {
+        "term": "Latency hiding (hardware multithreading)",
+        "plain_meaning": "Covering long memory-fetch stalls by switching in one cycle to another resident ready warp."
+      },
+      {
+        "term": "Occupancy",
+        "plain_meaning": "The fraction of maximum active warps resident on a GPU core, bounded by register and shared-memory usage."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/stanford-cs149-home.html: Multi-threading, latency hiding, and GPU execution"
+      ],
+      "evidence_boundaries": "Covers throughput-oriented GPU latency hiding from Stanford CS149; latency-sensitive single-thread jobs still run faster on CPUs.",
+      "verification_script": "none"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Even a Tiny 10% Serial Step Caps Speedup at 10x Forever — Stanford CS149 (Parallel Computing)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS149 (Parallel Computing)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs149-amdahls-law · waiting_or_movement</div>
+      <h1>Why Even a Tiny 10% Serial Step Caps Speedup at 10x Forever</h1>
+      <p class="sd-lead">Why does throwing 1,000 workers at a task sometimes barely make it faster than using 10 workers?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> line, part, wait, worker, cap</p>
+        <p>Almost every job has one stubborn part that only one worker can do at a time. Adding a thousand workers shrinks the shared part almost to zero, but everyone still stands in line during that single-file wait. If ten percent of the job is single-file, total speed hits a hard cap of ten times faster forever.</p>
+        <p><strong>What flips the answer:</strong> If you use extra workers to tackle a much bigger job while keeping the single-file setup tiny, total output can keep growing smoothly.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Amdahl&#x27;s law decomposes total runtime into its un-parallelizable serial fraction s and parallel fraction (1-s), bounding speedup by 1 / (s + (1-s)/P).</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Computing the serial ceiling before buying more cores immediately shows whether engineering effort belongs on parallelizing a serial lock rather than adding hardware.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>No amount of extra processors can shrink the serial portion, so a 10% serial setup step caps maximum speedup at 10x even on a million cores.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Hiring a hundred chefs to chop vegetables in 10 seconds still leaves dinner taking 30 minutes if every meal must bake one at a time in one single oven.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If problem size grows along with core count (Gustafson&#x27;s weak scaling) so the serial setup stays fixed while parallel work grows 100x, effective speedup scales past Amdahl&#x27;s fixed-size cap.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Opening fifty airport baggage drop desks while still funneling every single passenger through one metal detector.</p>
+        <p><strong>What the analogy does not preserve:</strong> In real software, adding more cores often adds extra coordination overhead that makes the serial portion actually grow slightly with worker count.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A data loader spends 20% of each training step parsing JSON on 1 CPU core and 80% running matrix math on 1 GPU. Upgrading to an 8-GPU node speeds up training by only 3.3x instead of 8x. Why?</p>
+        <p><strong>Same mechanism:</strong> The 20% single-threaded CPU parsing step caps maximum speedup at 5x even with infinite GPUs.</p>
+        <p><strong>Strong answer:</strong> Computes the Amdahl ceiling (1/(0.2 + 0.8/8) = 3.33x) and moves effort to parallelizing the CPU data loader rather than buying more GPUs.</p>
+        <p><strong>Partial answer:</strong> Identifies the CPU loader as slow without quantifying the serial speedup cap.</p>
+        <p><strong>Misconception:</strong> Assumes buying 8 GPUs always yields an 8x training speedup.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Amdahl&#x27;s law</strong></td><td>The hard speedup ceiling 1/(s + (1-s)/P) imposed by a program&#x27;s serial fraction s.</td></tr><tr><td><strong>Weak vs strong scaling</strong></td><td>Keeping total problem size fixed versus growing problem size proportionally with processor count.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/stanford-cs149-home.html</code> (SHA-256: <code>d23b6d1b7b573cc0...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers fixed-workload strong scaling from Stanford CS149; superlinear cache effects can occasionally appear when data fits in combined L2/L3 caches.</p>
+        <ul><li><code>raw-material/sources/stanford-cs149-home.html: Why parallelism and performance bounds</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS149: Parallel Computing</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

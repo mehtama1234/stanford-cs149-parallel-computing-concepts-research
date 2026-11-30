@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Dynamic Task Queues Beat Static Chunks When Work Is Uneven — Stanford CS149 (Parallel Computing)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS149 (Parallel Computing)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs149-work-stealing · waiting_or_movement</div>
+      <h1>Why Dynamic Task Queues Beat Static Chunks When Work Is Uneven</h1>
+      <p class="sd-lead">How do you divide unpredictable chores among eight workers so nobody finishes early and sits idle while one worker is buried?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> pile, uneven, steal, idle, tiny</p>
+        <p>Splitting uneven chores into eight fixed piles leaves fast workers sitting idle while one unlucky pile drags on. Giving everyone one shared central pile makes workers fight over the same doorway. Instead, give each worker a local pile and let an idle worker steal from the back of a busy neighbor&#x27;s pile.</p>
+        <p><strong>What flips the answer:</strong> If you chop chores into tiny pieces that take less time than grabbing them off a pile, scheduling overhead eats all the gain.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Work-stealing schedulers let each worker pop fine-grained tasks from its own local deque and steal chunks from busy neighbors&#x27; deques only when its own queue runs empty.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Workers stay balanced when task costs are unpredictable without hammering a single central lock on every task.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Static equal partitioning finishes only as fast as the slowest unlucky core, while a single global work queue creates severe lock contention.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Cashiers each serving their own line, and the moment one cashier finishes early, they pull the person from the back of the longest neighboring line.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If tasks are broken too tiny (microsecond granularity), queue push/pop and stealing overhead exceeds the actual work inside each task.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Moving boxes out of a house where each person grabs from their own room and helps carry boxes from the heaviest room once theirs is empty.</p>
+        <p><strong>What the analogy does not preserve:</strong> Work-stealing deques pop from the local top (LIFO) for cache locality and steal from the neighbor&#x27;s bottom (FIFO) to grab larger coarse subtrees and avoid contention.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> Rendering a fractal image splits the screen into 8 horizontal strips for 8 CPU cores, but the middle strip takes 10x longer than the empty borders. How should the scheduler partition the image?</p>
+        <p><strong>Same mechanism:</strong> Decomposing into many medium-sized tiles scheduled via work stealing balances uneven compute density while keeping cache locality.</p>
+        <p><strong>Strong answer:</strong> Replaces 8 static strips with many medium-sized tiles managed by per-core work-stealing queues, balancing load without central-queue contention or tiny-tile overhead.</p>
+        <p><strong>Partial answer:</strong> Suggests a dynamic queue of tiles without addressing central-lock contention or tile granularity.</p>
+        <p><strong>Misconception:</strong> Thinks static equal-area division always gives equal work per core.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Work-stealing scheduler</strong></td><td>Decentralized load balancer where idle cores steal coarse tasks from the opposite end of busy cores&#x27; local deques.</td></tr><tr><td><strong>Granularity tradeoff</strong></td><td>Choosing task size small enough to balance uneven load yet large enough to amortize scheduling cost.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/stanford-cs149-home.html</code> (SHA-256: <code>d23b6d1b7b573cc0...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers shared-memory task scheduling from Stanford CS149.</p>
+        <ul><li><code>raw-material/sources/stanford-cs149-home.html: Work distribution, scheduling, and load balancing</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS149: Parallel Computing</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

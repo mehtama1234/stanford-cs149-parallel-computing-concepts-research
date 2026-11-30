@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cs149-amdahls-law",
+  "title": "Why Even a Tiny 10% Serial Step Caps Speedup at 10x Forever",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/stanford-cs149-home.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"
+  },
+  "why_ladder": {
+    "what_changed": "Amdahl's law decomposes total runtime into its un-parallelizable serial fraction s and parallel fraction (1-s), bounding speedup by 1 / (s + (1-s)/P).",
+    "why_it_helps": "Computing the serial ceiling before buying more cores immediately shows whether engineering effort belongs on parallelizing a serial lock rather than adding hardware.",
+    "why_that_matters": "No amount of extra processors can shrink the serial portion, so a 10% serial setup step caps maximum speedup at 10x even on a million cores.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Hiring a hundred chefs to chop vegetables in 10 seconds still leaves dinner taking 30 minutes if every meal must bake one at a time in one single oven.",
+    "disproof_test": "If problem size grows along with core count (Gustafson's weak scaling) so the serial setup stays fixed while parallel work grows 100x, effective speedup scales past Amdahl's fixed-size cap."
+  },
+  "mml": {
+    "question_and_purpose": "Why does throwing 1,000 workers at a task sometimes barely make it faster than using 10 workers?",
+    "everyday_words": [
+      "line",
+      "part",
+      "wait",
+      "worker",
+      "cap"
+    ],
+    "layer_1_plain_answer": "Almost every job has one stubborn part that only one worker can do at a time. Adding a thousand workers shrinks the shared part almost to zero, but everyone still stands in line during that single-file wait. If ten percent of the job is single-file, total speed hits a hard cap of ten times faster forever.",
+    "answer_changing_condition": "If you use extra workers to tackle a much bigger job while keeping the single-file setup tiny, total output can keep growing smoothly.",
+    "familiar_situation": "Opening fifty airport baggage drop desks while still funneling every single passenger through one metal detector.",
+    "what_analogy_does_not_preserve": "In real software, adding more cores often adds extra coordination overhead that makes the serial portion actually grow slightly with worker count.",
+    "transfer": {
+      "unfamiliar_puzzle": "A data loader spends 20% of each training step parsing JSON on 1 CPU core and 80% running matrix math on 1 GPU. Upgrading to an 8-GPU node speeds up training by only 3.3x instead of 8x. Why?",
+      "same_mechanism_note": "The 20% single-threaded CPU parsing step caps maximum speedup at 5x even with infinite GPUs."
+    },
+    "rubric": {
+      "strong": "Computes the Amdahl ceiling (1/(0.2 + 0.8/8) = 3.33x) and moves effort to parallelizing the CPU data loader rather than buying more GPUs.",
+      "partial": "Identifies the CPU loader as slow without quantifying the serial speedup cap.",
+      "misconception": "Assumes buying 8 GPUs always yields an 8x training speedup."
+    },
+    "precise_terms": [
+      {
+        "term": "Amdahl's law",
+        "plain_meaning": "The hard speedup ceiling 1/(s + (1-s)/P) imposed by a program's serial fraction s."
+      },
+      {
+        "term": "Weak vs strong scaling",
+        "plain_meaning": "Keeping total problem size fixed versus growing problem size proportionally with processor count."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/stanford-cs149-home.html: Why parallelism and performance bounds"
+      ],
+      "evidence_boundaries": "Covers fixed-workload strong scaling from Stanford CS149; superlinear cache effects can occasionally appear when data fits in combined L2/L3 caches.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

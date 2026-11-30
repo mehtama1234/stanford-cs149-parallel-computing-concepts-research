@@ -1,0 +1,85 @@
+{
+  "experiments": [
+    {
+      "id": "amdahl_ceiling",
+      "title": "Experiment 1: 10% Serial Fraction Caps 1,000 Cores at 9.91x Speedup",
+      "limit": "waiting_or_movement",
+      "finding": "With just 10% serial code, jumping from 64 cores (8.77x) to 1,000 cores (9.91x) buys only 13% more speed while spending 15.6x more hardware.",
+      "chart_title": "Total Speedup vs Core Count at 10% Serial Fraction (ceiling = 10x)",
+      "bars": [
+        {
+          "label": "1 cores (10% serial)",
+          "value": 1.0,
+          "display": "1.00x speedup",
+          "highlight": false
+        },
+        {
+          "label": "8 cores (10% serial)",
+          "value": 4.71,
+          "display": "4.71x speedup",
+          "highlight": false
+        },
+        {
+          "label": "64 cores (10% serial)",
+          "value": 8.77,
+          "display": "8.77x speedup",
+          "highlight": false
+        },
+        {
+          "label": "1000 cores (10% serial)",
+          "value": 9.91,
+          "display": "9.91x speedup",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "simd_divergence",
+      "title": "Experiment 2: Branch Divergence Multiplies Warp Execution Passes",
+      "limit": "boundary_constraint",
+      "finding": "When lanes in a 32-wide warp stay coherent, throughput is 100% (1 pass). A 2-way divergent branch halves utilization (50%), and a 4-way switch cuts it to 25%.",
+      "chart_title": "Effective Warp Lane Utilization (%) Under Branch Divergence",
+      "bars": [
+        {
+          "label": "Coherent warp (1 branch)",
+          "value": 100,
+          "display": "100% utilized",
+          "highlight": true
+        },
+        {
+          "label": "2-way divergent if/else",
+          "value": 50,
+          "display": "50% utilized",
+          "highlight": false
+        },
+        {
+          "label": "4-way divergent switch",
+          "value": 25,
+          "display": "25% utilized",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "id": "surface_to_volume",
+      "title": "Experiment 3: 4x4 Square Tiles Halve Boundary Messages vs 16 Thin Strips",
+      "limit": "waiting_or_movement",
+      "finding": "On a 1024x1024 grid across 16 nodes, 2D square tiles exchange 1024 halo cells per node vs 2048 for 1D strips (2x less network traffic).",
+      "chart_title": "Boundary Halo Cells Exchanged per Node per Step (lower is better)",
+      "bars": [
+        {
+          "label": "16 thin strips (64 x 1024)",
+          "value": 2048,
+          "display": "2048 halo cells",
+          "highlight": false
+        },
+        {
+          "label": "4x4 squares (256 x 256)",
+          "value": 1024,
+          "display": "1024 halo cells (2x less)",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

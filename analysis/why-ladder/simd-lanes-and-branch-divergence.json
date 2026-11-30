@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cs149-simd-divergence",
+  "title": "Why If-Else Branches Waste Parallel Lanes on Vector and GPU Hardware",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/stanford-cs149-home.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"
+  },
+  "why_ladder": {
+    "what_changed": "SIMD/SIMT hardware shares one instruction decoder across 8–32 arithmetic lanes so one instruction drives all lanes in lockstep.",
+    "why_it_helps": "Amortizing instruction fetch and decode over 32 lanes packs far more math units per square millimeter of silicon than 32 independent CPU cores.",
+    "why_that_matters": "Whenever lanes inside one lockstep group take different if/else branches, the hardware must execute both paths sequentially while masking off idle lanes, slashing utilization.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "A drill sergeant shouting one command to a row of 32 soldiers: if half need to march left and half need to march right, one half must stand frozen while the other half moves.",
+    "disproof_test": "If you sort or group work items so all 32 lanes in a warp take the same branch, full 32x throughput returns immediately."
+  },
+  "mml": {
+    "question_and_purpose": "Why can a simple if-else check inside a GPU loop cut your speed in half even though each item only runs one side?",
+    "everyday_words": [
+      "row",
+      "order",
+      "split",
+      "idle",
+      "group"
+    ],
+    "layer_1_plain_answer": "Fast chips save space by having one boss shout the exact same order to a whole row of workers at once. When a split sends half the row down one path and half down another, the boss must run both paths one after the other while half the row sits idle. Sorting similar items into the same group eliminates idle seats.",
+    "answer_changing_condition": "If every worker in the same row takes the exact same branch, zero seats sit idle and the check costs almost nothing.",
+    "familiar_situation": "A tour guide leading 32 visitors who must stop at both the gift shop and the cafe because half the group wants each one.",
+    "what_analogy_does_not_preserve": "Tourists could split up and meet later, whereas lockstep GPU lanes physically share one instruction stream and cannot diverge independently inside a warp.",
+    "transfer": {
+      "unfamiliar_puzzle": "A ray tracer assigns adjacent pixels to one 32-lane GPU warp. Rays hitting a smooth wall run fast, while rays bouncing randomly off foliage run 4x slower. Why?",
+      "same_mechanism_note": "Incoherent bounce directions cause branch divergence across lanes in the same warp, serializing execution."
+    },
+    "rubric": {
+      "strong": "Identifies warp branch divergence from incoherent ray paths and recommends sorting/compacting rays by material or direction before shading.",
+      "partial": "Says foliage is harder to compute without connecting to lockstep SIMD lane masking.",
+      "misconception": "Thinks each GPU thread has its own independent instruction fetch unit like a full CPU core."
+    },
+    "precise_terms": [
+      {
+        "term": "SIMD / SIMT warp",
+        "plain_meaning": "A lockstep group of arithmetic lanes executing one shared instruction stream simultaneously."
+      },
+      {
+        "term": "Branch divergence",
+        "plain_meaning": "Throughput loss when lanes in the same warp take different control-flow paths and must be masked sequentially."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/stanford-cs149-home.html: Modern multi-core processors, SIMD, and GPU architecture"
+      ],
+      "evidence_boundaries": "Covers SIMD/SIMT execution from Stanford CS149; newer GPUs allow finer thread scheduling but still pay lane-utilization penalties on divergent branches.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

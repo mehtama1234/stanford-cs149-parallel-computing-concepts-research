@@ -1,0 +1,10 @@
+{
+  "title": "Stanford CS149: Parallel Computing",
+  "short_title": "Stanford CS149 (Parallel Computing)",
+  "institution": "Stanford University",
+  "term": "2023\u20132025 Edition",
+  "official_url": "https://cs149.stanford.edu/",
+  "hero_question": "Why does running your program on 64 CPU or GPU cores often deliver only a 4x speedup?",
+  "hero_answer": "Parallel speed hits four physical ceilings: serial fractions (Amdahl), memory bandwidth, false cache-line sharing, and branch divergence across SIMD lanes.",
+  "source_count": 1
+}
