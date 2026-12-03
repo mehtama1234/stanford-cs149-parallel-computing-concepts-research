@@ -1,54 +1,53 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Evidence Ledger — Stanford CS149 (Parallel Computing)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
-  <link rel="stylesheet" href="reader.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · Stanford CS149: Parallel Computing, Fall 2025</title>
+<link rel="stylesheet" href="sd-kit/site.css">
 </head>
-<body>
-  <nav class="sd-nav">
-    <div class="sd-brand"><a href="index.html">Stanford CS149 (Parallel Computing)</a></div>
-    <div>
-      <a href="index.html">Start</a>
-      <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="sources.html">Evidence Ledger</a>
-      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
-    </div>
-  </nav>
-  
-  <header class="sd-hero">
-    <div class="sd-wrap">
-      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
-      <h1>Pinned Sources &amp; Review Gate</h1>
-      <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="https://cs149.stanford.edu/">https://cs149.stanford.edu/</a></p>
-    </div>
-  </header>
-  <main class="sd-wrap"><section class="sd-section">
-    <table class="sd-table">
-      <thead><tr><th>Packet ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
-      <tbody><tr><td>course_concept:cs149-amdahls-law</td><td><code>raw-material/sources/stanford-cs149-home.html</code></td><td><code>d23b6d1b7b573cc0...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs149-surface-to-volume</td><td><code>raw-material/sources/stanford-cs149-home.html</code></td><td><code>d23b6d1b7b573cc0...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs149-work-stealing</td><td><code>raw-material/sources/stanford-cs149-home.html</code></td><td><code>d23b6d1b7b573cc0...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs149-false-sharing</td><td><code>raw-material/sources/stanford-cs149-home.html</code></td><td><code>d23b6d1b7b573cc0...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs149-latency-hiding</td><td><code>raw-material/sources/stanford-cs149-home.html</code></td><td><code>d23b6d1b7b573cc0...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs149-simd-divergence</td><td><code>raw-material/sources/stanford-cs149-home.html</code></td><td><code>d23b6d1b7b573cc0...</code></td><td>draft_awaiting_meaning_review</td></tr></tbody>
-    </table>
-  </section></main>
-
-  <footer class="sd-footer">
-    <div class="sd-wrap">
-      <strong>Stanford CS149: Parallel Computing</strong> · Source-pinned first-principles research lab.
-      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
-    </div>
-  </footer>
-  <script>
-    (function () {
-      var btn = document.getElementById("themeToggle");
-      var saved = localStorage.getItem("sd-theme");
-      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
-      btn.addEventListener("click", function () {
-        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", cur);
-        localStorage.setItem("sd-theme", cur);
-      });
-    })();
-  </script>
+<body class="sx-page">
+<main class="sx-wrap"><p class="sx-kicker">Stanford CS149: Parallel Computing, Fall 2025</p><h1 class="sx-h1">Sources</h1><p class="sx-lede">Source: the Stanford CS149 Fall 2025 course page and lecture schedule, short concept notes written from it, and a small re-run of three of the ideas.</p><section aria-label="Notes"><ul class="sx-notes"><li>The units are our grouping of neighbouring lectures; the course itself does not name them.</li><li>Lecture numbers follow the order of the course schedule, counting class days only; the schedule itself does not number them.</li><li>We hold the schedule and the concept notes, not the lecture slides or code. The notes are drafts that a person has not yet reviewed for meaning.</li><li>The speedup, lane and halo-cell numbers come from a short re-run of the lecture ideas, not from the lectures.</li><li>Everyday pictures are analogies: each keeps the mechanism and drops detail.</li><li>Only six of the course's ideas have notes, so most of the schedule is not drawn.</li></ul></section><section aria-label="Reference"><div class="sx-table-wrap"><table class="sx-table"><caption>Reference</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Term of the course page</td><td>2,025</td><td></td><td>raw-material/sources/stanford-cs149-home.html</td><td>Stanford CS149, Fall 2025</td></tr>
+</tbody></table></div></section><section aria-label="Why more workers do not make it faster"><h2 class="sx-h2">Unit 1 · Why more workers do not make it faster</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Why more workers do not make it faster</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Share of the job that must run single-file</td><td>10 %</td><td>From a concept note</td><td>analysis/why-ladder/amdahls-law-serial-bottleneck.json</td><td>a 10% serial setup step caps maximum speedup at 10x (The concept note)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Speedup ceiling with a 10% single-file share</td><td>10 x</td><td>From a concept note</td><td>analysis/why-ladder/amdahls-law-serial-bottleneck.json</td><td>a 10% serial setup step caps maximum speedup at 10x (The concept note)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Speedup on 1 core</td><td>1 x</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[0].bars[0].value (Re-run, 10% single-file share)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Cores in the middle re-run</td><td>64 cores</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>64 cores (10% serial) (Re-run, 10% single-file share)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Cores in the last re-run</td><td>1,000 cores</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>1000 cores (10% serial) (Re-run, 10% single-file share)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Speedup on 8 cores</td><td>4.71 x</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[0].bars[1].value (Re-run, 10% single-file share)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Speedup on 64 cores</td><td>8.77 x</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[0].bars[2].value (Re-run, 10% single-file share)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Speedup on 1000 cores</td><td>9.91 x</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[0].bars[3].value (Re-run, 10% single-file share)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Single-file share of the data-loader puzzle</td><td>20 %</td><td>From a concept note</td><td>analysis/why-ladder/amdahls-law-serial-bottleneck.json</td><td>A data loader spends 20% of each training step parsing JSON (The concept note)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: GPUs in the data-loader puzzle</td><td>8 GPUs</td><td>From a concept note</td><td>analysis/why-ladder/amdahls-law-serial-bottleneck.json</td><td>Upgrading to an 8-GPU node (The concept note)</td></tr>
+<tr><td>Amdahl's law: the single-file part sets the ceiling: Speedup the data-loader puzzle works out to</td><td>3.33 x</td><td>From a concept note</td><td>analysis/why-ladder/amdahls-law-serial-bottleneck.json</td><td>(0.2 + 0.8/8) = 3.33x (The concept note)</td></tr>
+<tr><td>Work stealing: idle workers take from busy ones: Strips and cores in the fractal puzzle</td><td>8 cores</td><td>From a concept note</td><td>analysis/why-ladder/dynamic-work-stealing-load-balance.json</td><td>8 horizontal strips for 8 CPU cores (The concept note)</td></tr>
+<tr><td>Work stealing: idle workers take from busy ones: How much longer the middle strip takes</td><td>10 times</td><td>From a concept note</td><td>analysis/why-ladder/dynamic-work-stealing-load-balance.json</td><td>the middle strip takes 10x longer than the empty borders (The concept note)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Inside one chip: lockstep lanes and waiting"><h2 class="sx-h2">Unit 2 · Inside one chip: lockstep lanes and waiting</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Inside one chip: lockstep lanes and waiting</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Lanes in lockstep: an if-else halves the work done: Lanes in one GPU warp</td><td>32 lanes</td><td>From a concept note</td><td>analysis/why-ladder/simd-lanes-and-branch-divergence.json</td><td>adjacent pixels to one 32-lane GPU warp (The concept note)</td></tr>
+<tr><td>Lanes in lockstep: an if-else halves the work done: How much slower the foliage rays run</td><td>4 times</td><td>From a concept note</td><td>analysis/why-ladder/simd-lanes-and-branch-divergence.json</td><td>bouncing randomly off foliage run 4x slower (The concept note)</td></tr>
+<tr><td>Lanes in lockstep: an if-else halves the work done: Lanes busy when all follow one branch</td><td>100 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[1].bars[0].value (Re-run, 32-lane warp)</td></tr>
+<tr><td>Lanes in lockstep: an if-else halves the work done: Lanes busy with a 2-way if-else</td><td>50 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[1].bars[1].value (Re-run, 32-lane warp)</td></tr>
+<tr><td>Lanes in lockstep: an if-else halves the work done: Lanes busy with a 4-way switch</td><td>25 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[1].bars[2].value (Re-run, 32-lane warp)</td></tr>
+<tr><td>Latency hiding: switch to a ready job while one waits: Clock ticks one memory fetch takes</td><td>400 cycles</td><td>From a concept note</td><td>analysis/why-ladder/latency-hiding-hardware-multithreading.json</td><td>one warp's 400-cycle memory fetch (The concept note)</td></tr>
+<tr><td>Latency hiding: switch to a ready job while one waits: Threads per core in the low-use puzzle</td><td>4 threads</td><td>From a concept note</td><td>analysis/why-ladder/latency-hiding-hardware-multithreading.json</td><td>only 4 threads per streaming multiprocessor (The concept note)</td></tr>
+<tr><td>Latency hiding: switch to a ready job while one waits: Share of the core idle in the low-use puzzle</td><td>95 %</td><td>From a concept note</td><td>analysis/why-ladder/latency-hiding-hardware-multithreading.json</td><td>the GPU 95% idle (The concept note)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Where the data waits: edges and shared pages"><h2 class="sx-h2">Unit 3 · Where the data waits: edges and shared pages</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Where the data waits: edges and shared pages</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Surface to volume: square tiles share shorter edges: Cells along one side of the grid</td><td>1,024 cells</td><td>From a concept note</td><td>analysis/why-ladder/communication-to-computation-surface-volume.json</td><td>A 2D weather grid of 1024x1024 cells (The concept note)</td></tr>
+<tr><td>Surface to volume: square tiles share shorter edges: Nodes sharing the grid</td><td>16 nodes</td><td>From a concept note</td><td>analysis/why-ladder/communication-to-computation-surface-volume.json</td><td>1024x1024 cells runs on 16 nodes (The concept note)</td></tr>
+<tr><td>Surface to volume: square tiles share shorter edges: Cells along a strip's short side</td><td>64 cells</td><td>From a concept note</td><td>analysis/why-ladder/communication-to-computation-surface-volume.json</td><td>16 horizontal strips (64x1024) (The concept note)</td></tr>
+<tr><td>Surface to volume: square tiles share shorter edges: Cells along a square's side</td><td>256 cells</td><td>From a concept note</td><td>analysis/why-ladder/communication-to-computation-surface-volume.json</td><td>4x4 squares (256x256) (The concept note)</td></tr>
+<tr><td>Surface to volume: square tiles share shorter edges: Border cells one strip exchanges per step</td><td>2,048 cells</td><td>From a concept note</td><td>analysis/why-ladder/communication-to-computation-surface-volume.json</td><td>Each strip exchanges 2*1024 = 2048 border cells (The concept note)</td></tr>
+<tr><td>Surface to volume: square tiles share shorter edges: Border cells one square exchanges per step</td><td>1,024 cells</td><td>From a concept note</td><td>analysis/why-ladder/communication-to-computation-surface-volume.json</td><td>each square exchanges only 4*256 = 1024 border cells (The concept note)</td></tr>
+<tr><td>Surface to volume: square tiles share shorter edges: Strip traffic as a multiple of square traffic</td><td>2 times</td><td>Our reading</td><td>analysis/why-ladder/communication-to-computation-surface-volume.json</td><td>Each strip exchanges 2*1024 = 2048 border cells (2048 divided by 1024)</td></tr>
+<tr><td>False sharing: one page, two writers: Bytes in one cache line</td><td>64 bytes</td><td>From a concept note</td><td>analysis/why-ladder/false-sharing-cache-coherence.json</td><td>the same 64-byte cache line (The concept note)</td></tr>
+<tr><td>False sharing: one page, two writers: Threads in the histogram puzzle</td><td>8 threads</td><td>From a concept note</td><td>analysis/why-ladder/false-sharing-cache-coherence.json</td><td>An 8-thread histogram writes into an `int counts[8]` array (The concept note)</td></tr>
+<tr><td>False sharing: one page, two writers: Bytes the 8 counters take together</td><td>32 bytes</td><td>From a concept note</td><td>analysis/why-ladder/false-sharing-cache-coherence.json</td><td>All 8 integers (32 bytes) sit inside one single 64-byte cache line (The concept note)</td></tr>
+<tr><td>False sharing: one page, two writers: Bytes the 8 counters take when each gets its own line</td><td>512 bytes</td><td>Our reading</td><td>analysis/why-ladder/false-sharing-cache-coherence.json</td><td>All 8 integers (32 bytes) sit inside one single 64-byte cache line (8 counters, 64 bytes each)</td></tr>
+<tr><td>False sharing: one page, two writers: Speedup after padding each counter</td><td> x</td><td>From a concept note</td><td></td><td> (The note says throughput jumps; it gives no number)</td></tr>
+</tbody></table></div></section></main>
+<nav class="sx-nav" aria-label="Pages"><a href="index.html">Stanford CS149: Parallel Computing, Fall 2025</a></nav>
 </body>
 </html>
