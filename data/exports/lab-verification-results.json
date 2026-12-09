@@ -1,0 +1,58 @@
+{
+  "repo": "stanford-cs149-parallel-computing-concepts-research",
+  "labs_count": 4,
+  "all_passed": true,
+  "results": [
+    {
+      "lab": "lab01_amdahls_law_serial_bottleneck",
+      "topic": "amdahls-law-serial-bottleneck",
+      "status": "passed",
+      "metrics": {
+        "serial_fraction": 0.1,
+        "asymptotic_cap": 10.0,
+        "speedup_p8": 4.7059,
+        "speedup_p64": 8.7671,
+        "speedup_p1000": 9.9108
+      },
+      "verified_claim": "At s=0.10, jumping from 64 cores (8.77x) to 1,000 cores (9.91x) gains only 13.0% speed below the 10.0x cap."
+    },
+    {
+      "lab": "lab02_simd_lanes_and_branch_divergence",
+      "topic": "simd-lanes-and-branch-divergence",
+      "status": "passed",
+      "metrics": {
+        "warp_width": 32,
+        "coherent_utilization": 1.0,
+        "two_way_divergent_utilization": 0.5,
+        "four_way_divergent_utilization": 0.25
+      },
+      "verified_claim": "On a 32-lane warp, a 2-way divergent branch cuts utilization to 50% (2 passes) and a 4-way switch cuts it to 25% (4 passes)."
+    },
+    {
+      "lab": "lab03_communication_to_computation_surface_volume",
+      "topic": "communication-to-computation-surface-volume",
+      "status": "passed",
+      "metrics": {
+        "grid_dim": 1024,
+        "nodes": 16,
+        "strip_halo_cells_per_node": 2048,
+        "square_halo_cells_per_node": 1024,
+        "halo_reduction_factor": 2.0
+      },
+      "verified_claim": "On a 1024x1024 grid across 16 nodes, 2D square tiles exchange 1024 halo cells/node vs 2048 for 1D strips (2x less boundary traffic)."
+    },
+    {
+      "lab": "lab04_false_sharing_cache_coherence",
+      "topic": "false-sharing-cache-coherence",
+      "status": "passed",
+      "metrics": {
+        "threads": 8,
+        "counter_bytes": 4,
+        "cache_line_bytes": 64,
+        "unpadded_cache_lines_used": 1,
+        "padded_cache_lines_used": 8
+      },
+      "verified_claim": "8 unpadded 4-byte counters (32 bytes) collide on 1 64-byte cache line; 64-byte padding isolates them onto 8 distinct lines."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:cs149-simd-divergence",
+  "kind": "course_lecture",
+  "domain_id": "stanford-cs149-parallel-computing-concepts-research",
+  "title": "Why If-Else Branches Waste Parallel Lanes on Vector and GPU Hardware",
+  "question_and_purpose": "Why can a simple if-else check inside a GPU loop cut your speed in half even though each item only runs one side?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "row",
+    "order",
+    "split",
+    "idle",
+    "group"
+  ],
+  "layer_1_plain_answer": "Fast chips save space by having one boss shout the exact same order to a whole row of workers at once. When a split sends half the row down one path and half down another, the boss must run both paths one after the other while half the row sits idle. Sorting similar items into the same group eliminates idle seats. If every worker in the row takes the same path, zero seats sit idle.",
+  "why_ladder": {
+    "what_changed": "SIMD and SIMT hardware shares one instruction decoder across 8 to 32 arithmetic lanes so one instruction drives all lanes in lockstep.",
+    "why_it_helps": "Amortizing instruction fetch and decode over 32 lanes packs far more math units per square millimeter of silicon than 32 independent CPU cores.",
+    "why_that_matters": "Whenever lanes inside one lockstep group take different if-else branches, the hardware must execute both paths sequentially while masking off idle lanes, slashing utilization.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "A drill sergeant shouting one command to a row of 32 soldiers: if half need to march left and half need to march right, one half must stand frozen while the other half moves.",
+    "disproof_test": "If you sort or group work items so all 32 lanes in a warp take the same branch, full 32x throughput returns immediately."
+  },
+  "familiar_situation": {
+    "example": "A tour guide leading 32 visitors who must stop at both the gift shop and the cafe because half the group wants each one.",
+    "what_analogy_does_not_preserve": "Tourists could split up and meet later, whereas lockstep GPU lanes physically share one instruction stream and cannot diverge independently inside a warp."
+  },
+  "concepts": [
+    {
+      "word": "row",
+      "meaning": "A lockstep group of arithmetic lanes sharing one instruction stream."
+    },
+    {
+      "word": "order",
+      "meaning": "The single broadcast instruction executed by all active lanes."
+    },
+    {
+      "word": "split",
+      "meaning": "A conditional branch sending lanes down different code paths."
+    },
+    {
+      "word": "idle",
+      "meaning": "Masked-off lanes waiting while another branch runs."
+    },
+    {
+      "word": "group",
+      "meaning": "Coherent items sorted together so every lane takes the same branch."
+    }
+  ],
+  "relationships": [
+    "Sharing one instruction decoder across W lanes maximizes math units per silicon area.",
+    "A k-way branch split inside one lockstep row forces k sequential passes with (k-1)/k lanes masked idle.",
+    "Grouping coherent items before dispatch restores single-pass 100% lane utilization."
+  ],
+  "mechanism": [
+    "Fetch and decode one instruction for a W-lane SIMD vector or SIMT warp.",
+    "Evaluate branch condition; if lanes disagree, push divergence mask and execute the taken path with non-taken lanes masked off.",
+    "Flip the mask and execute the else path sequentially before reconverging all lanes."
+  ],
+  "boundary": "Applies to lockstep SIMD/SIMT execution; if all lanes in a warp follow the same branch, conditional checks incur no divergence penalty.",
+  "precise_terms": [
+    {
+      "term": "SIMD / SIMT warp",
+      "plain_anchor": "a lockstep row of math lanes sharing one broadcast order"
+    },
+    {
+      "term": "Branch divergence",
+      "plain_anchor": "throughput loss when a split forces sequential passes with idle masked lanes"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/stanford-cs149-home.html",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers SIMD/SIMT execution from Stanford CS149 Lectures 2-3; newer GPUs allow finer thread scheduling but still lose lane utilization on divergent branches.",
+    "source_sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"
+  },
+  "challenge": "Doesn't each GPU thread have its own instruction unit like a CPU core? No: threads in a warp share one instruction fetch/decode unit and execute in lockstep.",
+  "transfer": {
+    "scenario": "A ray tracer assigns adjacent pixels to one 32-lane GPU warp, where rays hitting a smooth wall run fast while rays bouncing randomly off foliage run 4x slower.",
+    "question": "Why does foliage run 4x slower, and how can you reorganize the rays to recover full speed?"
+  },
+  "rubric": {
+    "strong": "Identifies warp branch divergence from incoherent ray paths and recommends sorting or compacting rays by material or direction before shading.",
+    "partial": "Says foliage is harder to compute without connecting to lockstep SIMD lane masking.",
+    "misconception": "Thinks each GPU thread has its own independent instruction fetch unit like a full CPU core."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

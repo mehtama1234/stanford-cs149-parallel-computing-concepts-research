@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="research-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stanford-cs149-parallel-computing-concepts-research — Signal-Desk Active Learning Workbench</title>
+<style>
+  :root {
+    --page: #faf7f2; --paper: #ffffff; --sand: #f2ece3; --ink: #1f1916; --muted: #655952;
+    --line: #e2d8cc; --line-strong: #c8bbae; --rust: #b54726; --espresso: #2c221e;
+    --on-espresso: #faf7f2; --selected-fill: rgba(181, 71, 38, 0.10); --radius: 10px;
+    --font-display: Georgia, "Iowan Old Style", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="research-dark"] {
+    color-scheme: dark;
+    --page: #151210; --paper: #1e1916; --sand: #27201c; --ink: #f4ede4; --muted: #b0a398;
+    --line: #342b26; --line-strong: #4d4038; --rust: #e07a54; --espresso: #f4c2a3;
+    --on-espresso: #1c1512; --selected-fill: rgba(224, 122, 84, 0.14);
+  }
+  [data-theme="pitch"] {
+    color-scheme: light;
+    --page: #ffffff; --paper: #ffffff; --sand: #f6f4f0; --ink: #111111; --muted: #57534e;
+    --line: #e5e0d8; --line-strong: #1f1916; --rust: #a63d1e; --espresso: #111111;
+    --on-espresso: #ffffff; --selected-fill: rgba(166, 61, 30, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--page); line-height: 1.55; }
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--sand); border-bottom: 1.5px solid var(--line-strong); padding: 12px clamp(16px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 600 1.05rem/1.2 var(--font-display); }
+  .brand small { display: block; font: 500 0.78rem/1.2 var(--font-mono); color: var(--muted); }
+  .themes { display: inline-flex; border: 1.5px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--paper); }
+  .themes button { border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 10px; font: 600 12px/1 var(--font-body); cursor: pointer; }
+  .themes button:first-child { border-inline-start: 0; }
+  .themes button[aria-pressed="true"] { background: var(--espresso); color: var(--on-espresso); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-direction: column; gap: 18px; }
+  .panel { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .panel--accent { border-top: 4px solid var(--rust); }
+  .eyebrow { margin: 0; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); }
+  h1 { margin: 6px 0 4px; font: 600 clamp(1.5rem, 2.5vw, 2rem)/1.2 var(--font-display); }
+  h2 { margin: 4px 0 8px; font: 600 1.2rem/1.25 var(--font-display); }
+  .meta { color: var(--muted); font-size: 0.9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .between { justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: #fff; }
+  .pill--tag { cursor: default; background: var(--sand); border-color: var(--line); font-family: var(--font-mono); font-size: 11px; }
+  input[type="search"] { flex: 1 1 220px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font: inherit; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tab { padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--on-espresso); }
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 10px 0 0; }
+  .ladder li { background: var(--page); border: 1px solid var(--line); border-top: 3px solid var(--rust); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+  .ladder b { display: block; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; color: var(--rust); margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 76px; margin-top: 8px; padding: 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--page); color: var(--ink); font-family: inherit; }
+  .rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rubric > div { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--page); font-size: 0.9rem; }
+  .labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .metric { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); font: 500 11px/1.25 var(--font-mono); }
+  .metric b { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
+  .bar { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: var(--rust); transition: width 180ms ease; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">stanford-cs149-parallel-computing-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="themes" role="group" aria-label="Color theme">
+    <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
+    <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
+    <button type="button" data-set-theme="pitch" aria-pressed="false">Pitch</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel panel--accent">
+    <p class="eyebrow">Generated 2026-12-09 · Recall-first MML &amp; 5-Rung Why-Ladder</p>
+    <h1>stanford-cs149-parallel-computing-concepts-research — Active Learning Workbench</h1>
+    <div class="meta" id="summary-line">4 validated MML packets · 0 Zero-GPU labs · Press / to search</div>
+    <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
+  </section>
+  <section class="panel">
+    <div class="row">
+      <input id="search" type="search" placeholder="Search concepts, plain answers, or mechanisms (press /)..." aria-label="Search concepts">
+      <div class="row" id="limit-pills"></div>
+    </div>
+  </section>
+  <div id="app"></div>
+  <section class="panel" id="labs-section" style="display:none">
+    <p class="eyebrow">Deterministic Zero-GPU verification labs</p>
+    <h2>Verified Simulation Results</h2>
+    <div class="labs-grid" id="labs-grid"></div>
+  </section>
+</main>
+<script>
+const DATA = {"domain_id": "stanford-cs149-parallel-computing-concepts-research", "packets": [{"contract": "first_principles_mml_packet.v1", "id": "course_concept:cs149-amdahls-law", "kind": "course_lecture", "domain_id": "stanford-cs149-parallel-computing-concepts-research", "title": "Why Even a Tiny 10% Serial Step Caps Speedup at 10x Forever", "question_and_purpose": "Why does throwing 1,000 workers at a task sometimes barely make it faster than using 10 workers?", "prior_understanding": "unknown", "everyday_words": ["line", "part", "wait", "worker", "cap"], "layer_1_plain_answer": "Almost every job has one stubborn part that only one worker can do at a time. Adding a thousand workers shrinks the shared part almost to zero, but everyone still stands in line during that single-file wait. If ten percent of the job is single-file, total speed hits a hard cap of ten times faster forever. If you use extra workers to tackle a much bigger job while keeping that single-file setup tiny, total output can keep growing.", "why_ladder": {"what_changed": "Amdahl's law decomposes total runtime into its un-parallelizable serial fraction s and parallel fraction (1-s), bounding speedup by 1 / (s + (1-s)/P).", "why_it_helps": "Computing the serial ceiling before buying more cores immediately shows whether engineering effort belongs on parallelizing a serial lock rather than adding hardware.", "why_that_matters": "No amount of extra processors can shrink the serial portion, so a 10% serial setup step caps maximum speedup at 10x even on a million cores.", "fundamental_limit": "waiting_or_movement", "simple_picture": "Hiring a hundred chefs to chop vegetables in 10 seconds still leaves dinner taking 30 minutes if every meal must bake one at a time in one single oven.", "disproof_test": "If problem size grows along with core count (Gustafson's weak scaling) so the serial setup stays fixed while parallel work grows 100x, effective speedup scales past Amdahl's fixed-size cap."}, "familiar_situation": {"example": "Opening fifty airport baggage drop desks while still funneling every single passenger through one metal detector.", "what_analogy_does_not_preserve": "In real software, adding more cores often adds extra coordination overhead that makes the serial portion actually grow slightly with worker count."}, "concepts": [{"word": "line", "meaning": "A single-file queue where workers must take turns one after another."}, {"word": "part", "meaning": "The portion of a task that cannot be split across workers."}, {"word": "wait", "meaning": "Idle time spent while one worker finishes the serial step."}, {"word": "worker", "meaning": "A processor core or compute unit executing tasks."}, {"word": "cap", "meaning": "The hard upper limit 1/s on fixed-workload speedup."}], "relationships": ["Splitting the parallel part across P workers shrinks (1-s)/P toward zero while leaving the serial part s untouched.", "Because total time cannot drop below s, speedup hits a hard cap of 1/s regardless of worker count.", "Scaling up total problem size with P (weak scaling) shrinks the relative serial fraction and lifts the cap."], "mechanism": ["Measure the strictly serial fraction s and parallel fraction (1-s) of a fixed workload.", "Compute parallel runtime T(P) = s + (1-s)/P across P cores.", "Identify whether 1/s is already near T(1)/T(P); if so, parallelize the serial bottleneck instead of adding cores."], "boundary": "Applies to fixed-size strong scaling; under weak scaling (problem size growing with P) or superlinear cache effects, effective speedup can exceed 1/s.", "precise_terms": [{"term": "Amdahl's law", "plain_anchor": "the hard speedup cap 1/(s + (1-s)/P) imposed by the single-file serial part s"}, {"term": "Weak vs strong scaling", "plain_anchor": "growing job size with worker count versus keeping job size fixed"}], "evidence": {"source": "raw-material/sources/stanford-cs149-home.html", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers fixed-workload strong scaling from Stanford CS149 Lecture 1; superlinear cache effects can appear when data fits in combined L2/L3 caches.", "source_sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"}, "challenge": "If 10% of code is serial, won't 1,000 GPUs still run much faster than 64 GPUs? No: 64 GPUs reach 8.77x and 1,000 GPUs reach 9.91x—15.6x more hardware for only 13% more speed.", "transfer": {"scenario": "A data loader spends 20% of each training step parsing JSON on 1 CPU core and 80% running matrix math on 1 GPU, so upgrading to an 8-GPU node speeds up training by only 3.3x instead of 8x.", "question": "Why does 8x hardware yield only 3.3x speedup, and where should engineering effort go next?"}, "rubric": {"strong": "Computes the Amdahl ceiling (1/(0.2 + 0.8/8) = 3.33x) and moves effort to parallelizing the CPU data loader rather than buying more GPUs.", "partial": "Identifies the CPU loader as slow without quantifying the serial speedup cap.", "misconception": "Assumes buying 8 GPUs always yields an 8x training speedup."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:cs149-surface-to-volume", "kind": "course_lecture", "domain_id": "stanford-cs149-parallel-computing-concepts-research", "title": "Why Square Grid Partitions Cut Boundary Messages Compared to Thin Strips", "question_and_purpose": "When splitting a giant grid simulation across 16 computers, why do 4-by-4 square tiles beat 16 skinny horizontal strips?", "prior_understanding": "unknown", "everyday_words": ["edge", "inside", "square", "strip", "talk"], "layer_1_plain_answer": "Each computer only needs to talk to its neighbors about cells touching the shared edge, while doing math on every cell inside. Skinny strips have huge edges and very little inside, so computers spend most of their time talking. Compact square blocks shrink the edge for the exact same inside work. If every cell must talk to every other cell across the whole grid, square shapes cannot cut the talk.", "why_ladder": {"what_changed": "2D and 3D spatial simulations partition domains into compact squares or cubes instead of thin 1D slabs across processors.", "why_it_helps": "Compute scales with a tile's interior volume while neighbor communication scales only with its perimeter surface, so compact squares minimize the communication-to-computation ratio.", "why_that_matters": "As cluster size grows, thin 1D strips spend almost all time exchanging ghost-cell boundaries over the network instead of updating interior cells.", "fundamental_limit": "waiting_or_movement", "simple_picture": "Fencing four square pastures uses far less shared fence wire per acre of grass than slicing the farm into four long skinny bowling-alley strips.", "disproof_test": "If every cell depends on every other cell globally (all-to-all interaction with no spatial locality), compact squares do not reduce communication volume."}, "familiar_situation": {"example": "Four roommates dividing a square garden into four corner squares instead of four long skinny rows so they have fewer shared borders to fence.", "what_analogy_does_not_preserve": "In real clusters, network latency also penalizes message count: 2D blocks talk to 4 neighbors instead of 2, so for very small grids latency can favor 1D strips."}, "concepts": [{"word": "edge", "meaning": "The boundary cells of a partition that must be exchanged with neighbors."}, {"word": "inside", "meaning": "The interior cells computed locally without network messages."}, {"word": "square", "meaning": "A compact 2D block that minimizes perimeter for a given area."}, {"word": "strip", "meaning": "A thin 1D slice with long edges relative to its area."}, {"word": "talk", "meaning": "Network halo-cell messages sent between neighboring nodes."}], "relationships": ["Interior compute grows with tile area while boundary talk grows only with tile perimeter.", "Compact squares minimize perimeter for fixed area, halving boundary talk at 16 nodes compared to 1D strips.", "Increasing neighbor count from 2 to 4 trades lower total bandwidth for more separate messages, which hurts if latency dominates."], "mechanism": ["Partition an N-by-N grid across P nodes into sqrt(P)-by-sqrt(P) square tiles of side N/sqrt(P).", "Exchange 4 * (N/sqrt(P)) halo cells with 4 neighbors before each stencil step.", "Update all (N/sqrt(P))^2 interior cells locally, keeping communication-to-compute ratio O(sqrt(P)/N) instead of O(P/N)."], "boundary": "Assumes nearest-neighbor spatial locality and bandwidth-bound transfers; on tiny grids where message startup latency dominates, 2-neighbor 1D strips can be faster.", "precise_terms": [{"term": "Surface-to-volume ratio", "plain_anchor": "the ratio of communicated edge cells to computed inside cells"}, {"term": "Ghost cells (halo exchange)", "plain_anchor": "neighboring edge values copied between nodes before each update step"}], "evidence": {"source": "raw-material/sources/stanford-cs149-home.html", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers nearest-neighbor stencil partitioning from Stanford CS149 Lecture 6; assumes bandwidth dominates over message-count latency.", "source_sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"}, "challenge": "Doesn't every equal-area split of a 1024x1024 grid across 16 nodes send the same number of border cells? No: each 64x1024 strip has 2048 border cells while each 256x256 square has only 1024.", "transfer": {"scenario": "A 2D weather grid of 1024x1024 cells runs on 16 nodes, comparing 16 horizontal strips (64x1024) versus 4x4 squares (256x256).", "question": "How many border cells does each node exchange per step in each layout, and when could strips still win?"}, "rubric": {"strong": "Computes 2048 vs 1024 border cells per node (2x reduction) and notes that 1D strips only win if per-message latency dominates bandwidth.", "partial": "Picks 4x4 squares intuitively without comparing border perimeter against interior area.", "misconception": "Assumes any equal-area split requires the same amount of neighbor communication."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:cs149-false-sharing", "kind": "course_lecture", "domain_id": "stanford-cs149-parallel-computing-concepts-research", "title": "Why Two Threads Editing Different Variables Can Still Stall Each Other", "question_and_purpose": "How can two threads updating completely separate array slots slow each other down as if they shared a lock?", "prior_understanding": "unknown", "everyday_words": ["page", "slot", "snatch", "pad", "wait"], "layer_1_plain_answer": "Chips move memory in fixed 64-byte pages rather than single numbers. If two workers update different slots sitting side by side on the exact same page, the hardware must snatch ownership of that whole page back and forth on every write. Adding empty pad space or using private totals eliminates the wait. If both workers only read the shared page, every core keeps its own copy with zero snatching.", "why_ladder": {"what_changed": "Padding per-thread counters to separate 64-byte cache lines or accumulating in local stack variables stops independent threads from writing into the same hardware cache line.", "why_it_helps": "Cache coherence hardware tracks ownership at 64-byte line granularity, not per variable; placing two threads' counters on one line forces constant invalidation ping-pong across cores.", "why_that_matters": "Even with zero software locks and completely separate variables, hardware cache-line ping-pong serializes multi-core writes across the interconnect.", "fundamental_limit": "waiting_or_movement", "simple_picture": "Two editors correcting completely different sentences printed on the same physical page of a book—they still have to snatch the single page back and forth on every single word.", "disproof_test": "Pad each thread's counter by 64 bytes so each sits on its own cache line, and multi-core throughput jumps immediately with zero logic changes."}, "familiar_situation": {"example": "Two cooks sharing one small cutting board for completely different vegetables and constantly bumping elbows.", "what_analogy_does_not_preserve": "Cooks notice elbow bumps immediately, whereas false sharing produces zero software errors or lock contention alerts—only mysterious slowdowns."}, "concepts": [{"word": "page", "meaning": "A fixed 64-byte cache line tracked as one ownership unit by hardware."}, {"word": "slot", "meaning": "One thread's individual variable or array element."}, {"word": "snatch", "meaning": "Hardware invalidating another core's copy to claim exclusive write ownership."}, {"word": "pad", "meaning": "Empty spacing added so each thread's slot sits on its own 64-byte line."}, {"word": "wait", "meaning": "Stall cycles spent transferring cache-line ownership across cores."}], "relationships": ["Packing multiple threads' writable slots inside one 64-byte page forces exclusive-ownership ping-pong on every write.", "Padding each slot to 64 bytes or accumulating in thread-local variables removes cross-core invalidation traffic.", "Read-only sharing of the same 64-byte page requires zero ownership transfers."], "mechanism": ["Thread i writes to counts[i], which sits in the same 64-byte cache line as counts[j].", "The MESI coherence protocol invalidates the cache line in core j's L1 cache before core i can commit its write.", "Accumulating in a local register or padding each slot to 64 bytes gives each core an unshared cache line."], "boundary": "Applies to write-heavy shared-memory workloads on cache-coherent multicores; read-only shared cache lines cause zero invalidation ping-pong.", "precise_terms": [{"term": "False sharing", "plain_anchor": "hardware snatching a shared 64-byte page back and forth because separate writable slots sit on it"}, {"term": "Cache coherence (MESI)", "plain_anchor": "hardware rule ensuring only one core holds exclusive write ownership of a 64-byte page at a time"}], "evidence": {"source": "raw-material/sources/stanford-cs149-home.html", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers shared-memory coherence on x86/ARM multicores from Stanford CS149.", "source_sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"}, "challenge": "Aren't separate array indices like counts[0] and counts[1] completely conflict-free without locks? No: hardware tracks coherence at 64-byte cache-line granularity, so adjacent 4-byte integers share one line.", "transfer": {"scenario": "An 8-thread histogram writes into an int counts[8] array where thread i only increments counts[i], and running on 8 cores is slower than 1 core.", "question": "Why does 8-core execution slow down, and what one-line fix eliminates the stall?"}, "rubric": {"strong": "Diagnoses false sharing on a single 64-byte cache line and fixes it by accumulating in a thread-local variable or padding each slot to 64 bytes.", "partial": "Suggests using local variables without explaining 64-byte cache-line coherence ownership.", "misconception": "Thinks separate array indices are automatically conflict-free on multicore hardware."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:cs149-simd-divergence", "kind": "course_lecture", "domain_id": "stanford-cs149-parallel-computing-concepts-research", "title": "Why If-Else Branches Waste Parallel Lanes on Vector and GPU Hardware", "question_and_purpose": "Why can a simple if-else check inside a GPU loop cut your speed in half even though each item only runs one side?", "prior_understanding": "unknown", "everyday_words": ["row", "order", "split", "idle", "group"], "layer_1_plain_answer": "Fast chips save space by having one boss shout the exact same order to a whole row of workers at once. When a split sends half the row down one path and half down another, the boss must run both paths one after the other while half the row sits idle. Sorting similar items into the same group eliminates idle seats. If every worker in the row takes the same path, zero seats sit idle.", "why_ladder": {"what_changed": "SIMD and SIMT hardware shares one instruction decoder across 8 to 32 arithmetic lanes so one instruction drives all lanes in lockstep.", "why_it_helps": "Amortizing instruction fetch and decode over 32 lanes packs far more math units per square millimeter of silicon than 32 independent CPU cores.", "why_that_matters": "Whenever lanes inside one lockstep group take different if-else branches, the hardware must execute both paths sequentially while masking off idle lanes, slashing utilization.", "fundamental_limit": "boundary_constraint", "simple_picture": "A drill sergeant shouting one command to a row of 32 soldiers: if half need to march left and half need to march right, one half must stand frozen while the other half moves.", "disproof_test": "If you sort or group work items so all 32 lanes in a warp take the same branch, full 32x throughput returns immediately."}, "familiar_situation": {"example": "A tour guide leading 32 visitors who must stop at both the gift shop and the cafe because half the group wants each one.", "what_analogy_does_not_preserve": "Tourists could split up and meet later, whereas lockstep GPU lanes physically share one instruction stream and cannot diverge independently inside a warp."}, "concepts": [{"word": "row", "meaning": "A lockstep group of arithmetic lanes sharing one instruction stream."}, {"word": "order", "meaning": "The single broadcast instruction executed by all active lanes."}, {"word": "split", "meaning": "A conditional branch sending lanes down different code paths."}, {"word": "idle", "meaning": "Masked-off lanes waiting while another branch runs."}, {"word": "group", "meaning": "Coherent items sorted together so every lane takes the same branch."}], "relationships": ["Sharing one instruction decoder across W lanes maximizes math units per silicon area.", "A k-way branch split inside one lockstep row forces k sequential passes with (k-1)/k lanes masked idle.", "Grouping coherent items before dispatch restores single-pass 100% lane utilization."], "mechanism": ["Fetch and decode one instruction for a W-lane SIMD vector or SIMT warp.", "Evaluate branch condition; if lanes disagree, push divergence mask and execute the taken path with non-taken lanes masked off.", "Flip the mask and execute the else path sequentially before reconverging all lanes."], "boundary": "Applies to lockstep SIMD/SIMT execution; if all lanes in a warp follow the same branch, conditional checks incur no divergence penalty.", "precise_terms": [{"term": "SIMD / SIMT warp", "plain_anchor": "a lockstep row of math lanes sharing one broadcast order"}, {"term": "Branch divergence", "plain_anchor": "throughput loss when a split forces sequential passes with idle masked lanes"}], "evidence": {"source": "raw-material/sources/stanford-cs149-home.html", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers SIMD/SIMT execution from Stanford CS149 Lectures 2-3; newer GPUs allow finer thread scheduling but still lose lane utilization on divergent branches.", "source_sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"}, "challenge": "Doesn't each GPU thread have its own instruction unit like a CPU core? No: threads in a warp share one instruction fetch/decode unit and execute in lockstep.", "transfer": {"scenario": "A ray tracer assigns adjacent pixels to one 32-lane GPU warp, where rays hitting a smooth wall run fast while rays bouncing randomly off foliage run 4x slower.", "question": "Why does foliage run 4x slower, and how can you reorganize the rays to recover full speed?"}, "rubric": {"strong": "Identifies warp branch divergence from incoherent ray paths and recommends sorting or compacting rays by material or direction before shading.", "partial": "Says foliage is harder to compute without connecting to lockstep SIMD lane masking.", "misconception": "Thinks each GPU thread has its own independent instruction fetch unit like a full CPU core."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}], "labs": []};
+const STORE_KEY = "signal-desk.learn." + DATA.domain_id;
+const THEME_KEY = "signal-desk.theme.v1";
+const LIMITS = ["information","waiting_or_movement","feedback_or_delay","sample_support","boundary_constraint","incentive_or_proxy_gap"];
+let activeLimit = "all";
+let query = "";
+let mastery = {};
+try { mastery = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { mastery = {}; }
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setTheme === t)));
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch {}
+document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+
+const searchEl = document.getElementById("search");
+searchEl.addEventListener("input", () => { query = searchEl.value.trim().toLowerCase(); render(); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== searchEl && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault(); searchEl.focus();
+  }
+});
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
+
+function updateMasteryUI() {
+  const total = DATA.packets.length || 1;
+  const strong = Object.values(mastery).filter(v => v === "strong").length;
+  const graded = Object.keys(mastery).length;
+  document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
+  document.getElementById("summary-line").textContent =
+    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+}
+
+function renderLimitPills() {
+  const host = document.getElementById("limit-pills");
+  host.innerHTML = "";
+  const counts = {};
+  DATA.packets.forEach(p => { const l = (p.why_ladder || {}).fundamental_limit || "boundary_constraint"; counts[l] = (counts[l] || 0) + 1; });
+  const mk = (id, label) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pill"; btn.textContent = label;
+    btn.setAttribute("aria-pressed", String(activeLimit === id));
+    btn.onclick = () => { activeLimit = id; renderLimitPills(); render(); };
+    host.appendChild(btn);
+  };
+  mk("all", `All (${DATA.packets.length})`);
+  LIMITS.forEach(l => { if (counts[l]) mk(l, `${l.replace(/_/g," ")} (${counts[l]})`); });
+}
+
+function render() {
+  updateMasteryUI();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const list = DATA.packets.filter(p => {
+    const wl = p.why_ladder || {};
+    if (activeLimit !== "all" && wl.fundamental_limit !== activeLimit) return false;
+    if (!query) return true;
+    return [p.title, p.question_and_purpose, p.layer_1_plain_answer, wl.what_changed].join(" ").toLowerCase().includes(query);
+  });
+  if (!list.length) {
+    app.innerHTML = '<div class="panel">No matching validated MML packets.</div>';
+    return;
+  }
+  list.forEach((p, idx) => {
+    const wl = p.why_ladder || {};
+    const fam = p.familiar_situation || {};
+    const tr = p.transfer || {};
+    const rb = p.rubric || {};
+    const rev = p.revision_data || {};
+    const id = p.id || p.title || String(idx);
+    const card = document.createElement("article");
+    card.className = "panel";
+    card.style.marginBottom = "14px";
+    card.innerHTML = `
+      <div class="row between">
+        <div class="row">
+          <span class="pill pill--tag">${esc(wl.fundamental_limit || "limit")}</span>
+          <span class="pill pill--tag">${esc(rev.review_status || "draft_awaiting_meaning_review")}</span>
+          ${mastery[id] ? `<span class="pill pill--tag">Self-grade: ${esc(mastery[id])}</span>` : ""}
+        </div>
+        <span class="meta">#${idx + 1}</span>
+      </div>
+      <h2>${esc(p.title || p.id)}</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab" data-tab="l1" aria-selected="true">Layer 1 · Everyday Words &amp; 5-Rung Ladder</button>
+        <button type="button" role="tab" class="tab" data-tab="l2" aria-selected="false">Layer 2 · Analogy &amp; Transfer Check</button>
+        <button type="button" role="tab" class="tab" data-tab="l3" aria-selected="false">Layer 3 · Formal &amp; Provenance</button>
+      </div>
+      <div data-pane="l1">
+        <p><strong>Puzzle:</strong> ${esc(p.question_and_purpose || "")}</p>
+        <p>${esc(p.layer_1_plain_answer || "")}</p>
+        <ol class="ladder">
+          <li><b>1 · What changed</b>${esc(wl.what_changed || "")}</li>
+          <li><b>2 · Why it helps</b>${esc(wl.why_it_helps || "")}</li>
+          <li><b>3 · Why that matters</b>${esc(wl.why_that_matters || "")}</li>
+          <li><b>4 · Simple picture</b>${esc(wl.simple_picture || "")}</li>
+          <li><b>5 · Disproof test</b>${esc(wl.disproof_test || "")}</li>
+        </ol>
+      </div>
+      <div data-pane="l2" style="display:none">
+        <p><strong>Familiar analogy:</strong> ${esc(fam.example || "")}</p>
+        <p><strong>Where the analogy breaks:</strong> ${esc(fam.what_analogy_does_not_preserve || "")}</p>
+        <p><strong>Transfer scenario:</strong> ${esc(tr.scenario || "")}<br><em>${esc(tr.question || "")}</em></p>
+        <textarea placeholder="Write your plain-language transfer answer before revealing the rubric..."></textarea>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Reveal Strong / Partial / Misconception Rubric</summary>
+          <div class="rubric">
+            <div><strong>Strong:</strong> ${esc(rb.strong || "")}</div>
+            <div><strong>Partial:</strong> ${esc(rb.partial || "")}</div>
+            <div><strong>Misconception:</strong> ${esc(rb.misconception || "")}</div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <span class="meta">Self-grade:</span>
+            <button type="button" class="pill" data-grade="strong">Strong</button>
+            <button type="button" class="pill" data-grade="partial">Partial</button>
+            <button type="button" class="pill" data-grade="review">Review again</button>
+          </div>
+        </details>
+      </div>
+      <div data-pane="l3" style="display:none">
+        <p><strong>Precise terms:</strong> ${esc(JSON.stringify(p.precise_terms || []))}</p>
+        <p class="meta"><strong>Claims allowed:</strong> ${esc(rev.claims_allowed === true ? "true" : "false")}</p>
+      </div>`;
+    card.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        const t = btn.dataset.tab;
+        card.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+        card.querySelectorAll("[data-pane]").forEach(pane => { pane.style.display = pane.dataset.pane === t ? "" : "none"; });
+      };
+    });
+    card.querySelectorAll("[data-grade]").forEach(btn => {
+      btn.onclick = () => {
+        mastery[id] = btn.dataset.grade;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(mastery)); } catch {}
+        render();
+      };
+    });
+    app.appendChild(card);
+  });
+}
+
+if (DATA.labs && DATA.labs.length) {
+  document.getElementById("labs-section").style.display = "";
+  const grid = document.getElementById("labs-grid");
+  DATA.labs.forEach(lab => {
+    const div = document.createElement("div");
+    div.className = "panel";
+    const metrics = Object.entries(lab.metrics || {}).slice(0, 6).map(([k, v]) =>
+      `<div class="metric">${esc(k.replace(/_/g," "))}<b>${esc(v)}</b></div>`).join("");
+    div.innerHTML = `<span class="pill pill--tag">${esc(lab.fundamental_limit || "lab")}</span><h3 style="margin:6px 0 4px">${esc(lab.topic || lab.lab_id)}</h3><div class="meta">${esc(lab.lab_id || "")}</div><div class="metric-grid">${metrics}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+renderLimitPills();
+render();
+</script>
+</body>
+</html>

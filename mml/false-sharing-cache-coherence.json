@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:cs149-false-sharing",
+  "kind": "course_lecture",
+  "domain_id": "stanford-cs149-parallel-computing-concepts-research",
+  "title": "Why Two Threads Editing Different Variables Can Still Stall Each Other",
+  "question_and_purpose": "How can two threads updating completely separate array slots slow each other down as if they shared a lock?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "page",
+    "slot",
+    "snatch",
+    "pad",
+    "wait"
+  ],
+  "layer_1_plain_answer": "Chips move memory in fixed 64-byte pages rather than single numbers. If two workers update different slots sitting side by side on the exact same page, the hardware must snatch ownership of that whole page back and forth on every write. Adding empty pad space or using private totals eliminates the wait. If both workers only read the shared page, every core keeps its own copy with zero snatching.",
+  "why_ladder": {
+    "what_changed": "Padding per-thread counters to separate 64-byte cache lines or accumulating in local stack variables stops independent threads from writing into the same hardware cache line.",
+    "why_it_helps": "Cache coherence hardware tracks ownership at 64-byte line granularity, not per variable; placing two threads' counters on one line forces constant invalidation ping-pong across cores.",
+    "why_that_matters": "Even with zero software locks and completely separate variables, hardware cache-line ping-pong serializes multi-core writes across the interconnect.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Two editors correcting completely different sentences printed on the same physical page of a book—they still have to snatch the single page back and forth on every single word.",
+    "disproof_test": "Pad each thread's counter by 64 bytes so each sits on its own cache line, and multi-core throughput jumps immediately with zero logic changes."
+  },
+  "familiar_situation": {
+    "example": "Two cooks sharing one small cutting board for completely different vegetables and constantly bumping elbows.",
+    "what_analogy_does_not_preserve": "Cooks notice elbow bumps immediately, whereas false sharing produces zero software errors or lock contention alerts—only mysterious slowdowns."
+  },
+  "concepts": [
+    {
+      "word": "page",
+      "meaning": "A fixed 64-byte cache line tracked as one ownership unit by hardware."
+    },
+    {
+      "word": "slot",
+      "meaning": "One thread's individual variable or array element."
+    },
+    {
+      "word": "snatch",
+      "meaning": "Hardware invalidating another core's copy to claim exclusive write ownership."
+    },
+    {
+      "word": "pad",
+      "meaning": "Empty spacing added so each thread's slot sits on its own 64-byte line."
+    },
+    {
+      "word": "wait",
+      "meaning": "Stall cycles spent transferring cache-line ownership across cores."
+    }
+  ],
+  "relationships": [
+    "Packing multiple threads' writable slots inside one 64-byte page forces exclusive-ownership ping-pong on every write.",
+    "Padding each slot to 64 bytes or accumulating in thread-local variables removes cross-core invalidation traffic.",
+    "Read-only sharing of the same 64-byte page requires zero ownership transfers."
+  ],
+  "mechanism": [
+    "Thread i writes to counts[i], which sits in the same 64-byte cache line as counts[j].",
+    "The MESI coherence protocol invalidates the cache line in core j's L1 cache before core i can commit its write.",
+    "Accumulating in a local register or padding each slot to 64 bytes gives each core an unshared cache line."
+  ],
+  "boundary": "Applies to write-heavy shared-memory workloads on cache-coherent multicores; read-only shared cache lines cause zero invalidation ping-pong.",
+  "precise_terms": [
+    {
+      "term": "False sharing",
+      "plain_anchor": "hardware snatching a shared 64-byte page back and forth because separate writable slots sit on it"
+    },
+    {
+      "term": "Cache coherence (MESI)",
+      "plain_anchor": "hardware rule ensuring only one core holds exclusive write ownership of a 64-byte page at a time"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/stanford-cs149-home.html",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers shared-memory coherence on x86/ARM multicores from Stanford CS149.",
+    "source_sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"
+  },
+  "challenge": "Aren't separate array indices like counts[0] and counts[1] completely conflict-free without locks? No: hardware tracks coherence at 64-byte cache-line granularity, so adjacent 4-byte integers share one line.",
+  "transfer": {
+    "scenario": "An 8-thread histogram writes into an int counts[8] array where thread i only increments counts[i], and running on 8 cores is slower than 1 core.",
+    "question": "Why does 8-core execution slow down, and what one-line fix eliminates the stall?"
+  },
+  "rubric": {
+    "strong": "Diagnoses false sharing on a single 64-byte cache line and fixes it by accumulating in a thread-local variable or padding each slot to 64 bytes.",
+    "partial": "Suggests using local variables without explaining 64-byte cache-line coherence ownership.",
+    "misconception": "Thinks separate array indices are automatically conflict-free on multicore hardware."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
