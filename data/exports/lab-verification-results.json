@@ -1,6 +1,6 @@
 {
   "repo": "stanford-cs149-parallel-computing-concepts-research",
-  "labs_count": 4,
+  "labs_count": 6,
   "all_passed": true,
   "results": [
     {
@@ -53,6 +53,89 @@
         "padded_cache_lines_used": 8
       },
       "verified_claim": "8 unpadded 4-byte counters (32 bytes) collide on 1 64-byte cache line; 64-byte padding isolates them onto 8 distinct lines."
+    },
+    {
+      "lab": "lab05_dynamic_work_stealing_load_balance",
+      "topic": "dynamic-work-stealing-load-balance",
+      "status": "passed",
+      "metrics": {
+        "static_skew_time": 96.0,
+        "work_stealing_time": 30.4,
+        "skew_speedup_x": 3.16,
+        "steals": 0,
+        "overhead_crossover_n_tasks": 4096,
+        "sweep": [
+          {
+            "n_tasks": 16,
+            "task_cost": 12.5,
+            "ws_time": 25.1
+          },
+          {
+            "n_tasks": 64,
+            "task_cost": 3.125,
+            "ws_time": 25.4
+          },
+          {
+            "n_tasks": 256,
+            "task_cost": 0.7812,
+            "ws_time": 26.6
+          },
+          {
+            "n_tasks": 1024,
+            "task_cost": 0.1953,
+            "ws_time": 31.4
+          },
+          {
+            "n_tasks": 4096,
+            "task_cost": 0.0488,
+            "ws_time": 50.6
+          }
+        ]
+      },
+      "verified_claim": "Work stealing cuts skewed 8-core completion from 96.0 to 30.40 (3.16x speedup); sweeping task count shows scheduling overhead dominates at N=4096."
+    },
+    {
+      "lab": "lab06_latency_hiding_hardware_multithreading",
+      "topic": "latency-hiding-hardware-multithreading",
+      "status": "passed",
+      "metrics": {
+        "low_occupancy_2_warps_util": 0.095,
+        "high_occupancy_24_warps_util": 1.0,
+        "occupancy_cliff_regs_per_thread": 128,
+        "sweep": [
+          {
+            "regs_per_thread": 16,
+            "resident_warps": 32,
+            "alu_utilization": 1.0
+          },
+          {
+            "regs_per_thread": 32,
+            "resident_warps": 32,
+            "alu_utilization": 1.0
+          },
+          {
+            "regs_per_thread": 64,
+            "resident_warps": 32,
+            "alu_utilization": 1.0
+          },
+          {
+            "regs_per_thread": 96,
+            "resident_warps": 21,
+            "alu_utilization": 1.0
+          },
+          {
+            "regs_per_thread": 128,
+            "resident_warps": 16,
+            "alu_utilization": 0.762
+          },
+          {
+            "regs_per_thread": 256,
+            "resident_warps": 8,
+            "alu_utilization": 0.381
+          }
+        ]
+      },
+      "verified_claim": "2 resident warps achieve only 9.5% ALU utilization vs 100% at 24 warps; sweeping register pressure hits the occupancy cliff at 128 regs/thread."
     }
   ]
 }

@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:cs149-work-stealing",
+  "kind": "course_lecture",
+  "domain_id": "stanford-cs149-parallel-computing-concepts-research",
+  "title": "Why Dynamic Task Queues Beat Static Chunks When Work Is Uneven",
+  "question_and_purpose": "How do you divide unpredictable chores among eight workers so nobody finishes early and sits idle while one worker is buried?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "pile",
+    "uneven",
+    "steal",
+    "idle",
+    "tiny"
+  ],
+  "layer_1_plain_answer": "Splitting uneven chores into eight fixed piles leaves fast workers sitting idle while one unlucky pile drags on. Giving everyone one shared central pile makes workers fight over the same doorway. Instead, give each worker a local pile and let an idle worker steal from the back of a busy neighbor's pile.",
+  "why_ladder": {
+    "what_changed": "Work-stealing schedulers let each worker pop fine-grained tasks from its own local deque and steal chunks from busy neighbors' deques only when its own queue runs empty.",
+    "why_it_helps": "Workers stay balanced when task costs are unpredictable without hammering a single central lock on every task.",
+    "why_that_matters": "Static equal partitioning finishes only as fast as the slowest unlucky core, while a single global work queue creates severe lock contention.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Cashiers each serving their own line, and the moment one cashier finishes early, they pull the person from the back of the longest neighboring line.",
+    "disproof_test": "If tasks are broken too tiny (microsecond granularity), queue push/pop and stealing overhead exceeds the actual work inside each task."
+  },
+  "familiar_situation": {
+    "example": "Moving boxes out of a house where each person grabs from their own room and helps carry boxes from the heaviest room once theirs is empty.",
+    "what_analogy_does_not_preserve": "Work-stealing deques pop from the local top (LIFO) for cache locality and steal from the neighbor's bottom (FIFO) to grab larger coarse subtrees and avoid contention."
+  },
+  "concepts": [
+    {
+      "word": "pile",
+      "meaning": "A worker's local double-ended queue of pending tasks."
+    },
+    {
+      "word": "uneven",
+      "meaning": "Tasks whose actual runtime varies widely and unpredictably."
+    },
+    {
+      "word": "steal",
+      "meaning": "Pulling a pending task from the far end of a busy neighbor's local queue."
+    },
+    {
+      "word": "idle",
+      "meaning": "A core sitting unused because its own assigned chunk finished early."
+    },
+    {
+      "word": "tiny",
+      "meaning": "Tasks chopped so small that queue management costs more than the work itself."
+    }
+  ],
+  "relationships": [
+    "Static equal-count assignment leaves fast cores idle behind the slowest skewed chunk.",
+    "Per-worker local deques eliminate central-lock contention on common-case task pops.",
+    "Chopping tasks too tiny causes scheduling and stealing overhead to exceed useful compute."
+  ],
+  "mechanism": [
+    "Decompose work into many medium-grained tasks distributed across per-worker local deques.",
+    "Each worker pushes and pops its own local tasks from the top (LIFO) to preserve cache locality.",
+    "When a worker's local deque empties, it randomly picks a busy neighbor and steals from the bottom (FIFO)."
+  ],
+  "boundary": "When task granularity drops below scheduling and steal overhead, finer decomposition slows total runtime below coarser chunking.",
+  "precise_terms": [
+    {
+      "term": "Work-stealing scheduler",
+      "plain_anchor": "decentralized load balancer where idle cores steal coarse tasks from the opposite end of busy cores' local deques"
+    },
+    {
+      "term": "Granularity tradeoff",
+      "plain_anchor": "choosing task size small enough to balance uneven load yet large enough to amortize scheduling cost"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/stanford-cs149-home.html",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers shared-memory task scheduling from Stanford CS149; distributed cross-node stealing pays much higher network latency.",
+    "source_sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"
+  },
+  "challenge": "Does work stealing eliminate all synchronization? No: local pops are fast, while stealing from another worker's deque still uses atomic synchronization—it just happens rarely.",
+  "transfer": {
+    "scenario": "Rendering a fractal image splits the screen into 8 horizontal strips for 8 CPU cores, but the middle strip takes 10x longer than the empty borders. How should the scheduler partition the image?",
+    "question": "Why do many medium tiles with work stealing beat both 8 static strips and per-pixel tasks?"
+  },
+  "rubric": {
+    "strong": "Replaces 8 static strips with many medium-sized tiles managed by per-core work-stealing queues, balancing load without central-queue contention or tiny-tile overhead.",
+    "partial": "Suggests a dynamic queue of tiles without addressing central-lock contention or tile granularity.",
+    "misconception": "Thinks static equal-area division always gives equal work per core."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

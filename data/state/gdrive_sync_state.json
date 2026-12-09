@@ -5,64 +5,94 @@
     "amdahls-law-serial-bottleneck-clean-writeup.md": {
       "id": "1pXkRhxen-f-nw0DHivs1WaSeFySVcwkosk__IQtzceQ",
       "as_gdoc": true,
-      "updated_at": "2026-12-09T16:18:31+00:00"
+      "updated_at": "2026-12-09T16:32:40+00:00"
     },
     "amdahls-law-serial-bottleneck-notebooklm-source.md": {
       "id": "1zwWFjRIyzLrPACRPD8rISqh5O3cPT-hQkbgnIh2LBF8",
       "as_gdoc": true,
-      "updated_at": "2026-12-09T16:18:34+00:00"
+      "updated_at": "2026-12-09T16:32:42+00:00"
     },
     "communication-to-computation-surface-volume-clean-writeup.md": {
       "id": "1855WNkLeOCyS5CUWPnjyGeyZzYE1Vwx0qamSNYvm5wI",
       "as_gdoc": true,
-      "updated_at": "2026-12-09T16:18:37+00:00"
+      "updated_at": "2026-12-09T16:33:11+00:00"
     },
     "communication-to-computation-surface-volume-notebooklm-source.md": {
       "id": "1SjKXYcq-1jb6_jxAVJWobE8yo12epDSoXDS1LdE73EI",
       "as_gdoc": true,
-      "updated_at": "2026-12-09T16:18:39+00:00"
+      "updated_at": "2026-12-09T16:33:13+00:00"
     },
     "false-sharing-cache-coherence-clean-writeup.md": {
       "id": "1JYVSI1A4xogTPl_Ol2v1OsztBKkVay2i2_jyy0cv-ag",
       "as_gdoc": true,
-      "updated_at": "2026-12-09T16:18:46+00:00"
+      "updated_at": "2026-12-09T16:33:20+00:00"
     },
     "false-sharing-cache-coherence-notebooklm-source.md": {
       "id": "1AvcSdwAcGiT9cBma7hjs8hShA4SgYkVgYADhlkUUu8I",
       "as_gdoc": true,
-      "updated_at": "2026-12-09T16:18:49+00:00"
+      "updated_at": "2026-12-09T16:33:22+00:00"
     },
     "simd-lanes-and-branch-divergence-clean-writeup.md": {
       "id": "1rTJnNAK2MLm89IVV96lA2Q8Zqgk15MlD8CCX33yJEdU",
       "as_gdoc": true,
-      "updated_at": "2026-12-09T16:18:52+00:00"
+      "updated_at": "2026-12-09T16:33:31+00:00"
     },
     "simd-lanes-and-branch-divergence-notebooklm-source.md": {
       "id": "1aKZMUpbx5E3oBzcxsJSKJGxqf9oBpj0x4Xp40Qa8tNE",
       "as_gdoc": true,
-      "updated_at": "2026-12-09T16:18:55+00:00"
+      "updated_at": "2026-12-09T16:33:33+00:00"
     },
     "amdahls-law-serial-bottleneck-podcast-prompt.txt": {
       "id": "14uJF4HcD2-9aGngrQZy_ol5oAwJaUN4D",
       "as_gdoc": false,
-      "updated_at": "2026-12-09T16:18:56+00:00"
+      "updated_at": "2026-12-09T16:33:34+00:00"
     },
     "communication-to-computation-surface-volume-podcast-prompt.txt": {
       "id": "12Ex-cuHchXrPWdbEf6QyRviEVfAJlWNY",
       "as_gdoc": false,
-      "updated_at": "2026-12-09T16:18:57+00:00"
+      "updated_at": "2026-12-09T16:33:35+00:00"
     },
     "false-sharing-cache-coherence-podcast-prompt.txt": {
       "id": "10rAAwsi03ujed4OVwk2FyBE8ca60QBh_",
       "as_gdoc": false,
-      "updated_at": "2026-12-09T16:18:58+00:00"
+      "updated_at": "2026-12-09T16:33:37+00:00"
     },
     "simd-lanes-and-branch-divergence-podcast-prompt.txt": {
       "id": "1BAcei-VP_I3dx7DdoF-rc9B6nUH-Q3GT",
       "as_gdoc": false,
-      "updated_at": "2026-12-09T16:18:59+00:00"
+      "updated_at": "2026-12-09T16:33:38+00:00"
+    },
+    "dynamic-work-stealing-load-balance-clean-writeup.md": {
+      "id": "1VZs-bk59eSMprHWfEQ3LGkhKMeo8XUidGRuajpmK3WI",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:33:15+00:00"
+    },
+    "dynamic-work-stealing-load-balance-notebooklm-source.md": {
+      "id": "14a_cPYc60-vfY7SMiY0m9rgU2OI8yomF3kv4zqffQGI",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:33:18+00:00"
+    },
+    "latency-hiding-hardware-multithreading-clean-writeup.md": {
+      "id": "1QB1ff3WwRccmlu2JTn5f72KG3HXlgb7Yd-ZuCj9X7Y8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:33:25+00:00"
+    },
+    "latency-hiding-hardware-multithreading-notebooklm-source.md": {
+      "id": "15cmwvh4TuNrGR7d-a3Sn5XnfMKSoP6QzPZPyYXqOaEw",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:33:29+00:00"
+    },
+    "dynamic-work-stealing-load-balance-podcast-prompt.txt": {
+      "id": "1dLlP9K24yeZOLYZXcU5kFbq8sqNfCIPA",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:33:36+00:00"
+    },
+    "latency-hiding-hardware-multithreading-podcast-prompt.txt": {
+      "id": "18Y5rq79ZNMREu4YrO7HFb97GWjn48XJi",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:33:38+00:00"
     }
   },
   "subfolder_url": "https://drive.google.com/drive/folders/1gL5mdWOoAQpvXOLtCkRHTkmoIpOmXepY",
-  "updated_at": "2026-12-09T16:18:59+00:00"
+  "updated_at": "2026-12-09T16:33:38+00:00"
 }

@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:cs149-latency-hiding",
+  "kind": "course_lecture",
+  "domain_id": "stanford-cs149-parallel-computing-concepts-research",
+  "title": "Why GPUs Keep Thousands of Extra Threads Active Just to Hide Memory Wait",
+  "question_and_purpose": "How can a GPU stay 100% busy when fetching a single number from memory takes hundreds of clock ticks?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "wait",
+    "switch",
+    "ready",
+    "desk",
+    "busy"
+  ],
+  "layer_1_plain_answer": "Waiting hundreds of ticks for one memory fetch would leave a single worker idle most of the day. Instead, keep dozens of separate jobs laid out ready on a wide desk. The instant one job hits a memory wait, switch in one tick to another ready job so the math hands stay busy.",
+  "why_ladder": {
+    "what_changed": "Throughput processors (GPUs) keep dozens of runnable thread contexts resident in large on-chip register files and switch to a ready warp in one clock cycle whenever the active warp stalls on memory.",
+    "why_it_helps": "By overlapping one warp's 400-cycle memory fetch with other warps' math instructions, the arithmetic units stay saturated without needing giant out-of-order CPU caches.",
+    "why_that_matters": "DRAM latency takes hundreds of clock cycles; hiding latency via fast context switching trades single-thread latency for massive aggregate throughput.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "A chess grandmaster playing 40 boards simultaneously—while 39 opponents are thinking, the grandmaster is always making a move on the one board that is ready.",
+    "disproof_test": "If a kernel uses too many registers per thread, fewer warps fit on the core, leaving too few ready warps to cover the memory stall and dropping utilization."
+  },
+  "familiar_situation": {
+    "example": "A short-order cook grilling ten burgers while twenty fries are in the fryer instead of staring at one burger until it finishes.",
+    "what_analogy_does_not_preserve": "A cook still pays seconds to walk between stations, whereas GPU hardware stores all active warp registers on-chip for zero-cycle switching."
+  },
+  "concepts": [
+    {
+      "word": "wait",
+      "meaning": "The hundreds of clock cycles spent waiting for off-chip DRAM to return data."
+    },
+    {
+      "word": "switch",
+      "meaning": "Zero-overhead hardware selection of another ready warp on the next clock tick."
+    },
+    {
+      "word": "ready",
+      "meaning": "A warp whose operands are already in registers and whose next math instruction can execute."
+    },
+    {
+      "word": "desk",
+      "meaning": "The fixed-size on-chip register file holding all resident thread contexts."
+    },
+    {
+      "word": "busy",
+      "meaning": "Arithmetic units executing useful instructions every cycle instead of stalling."
+    }
+  ],
+  "relationships": [
+    "DRAM fetch latency creates long stalls if only a few warps are resident.",
+    "Resident warps share a fixed on-chip register file, so registers per thread cap max active warps.",
+    "Enough resident warps cover the memory-latency window and saturate arithmetic throughput."
+  ],
+  "mechanism": [
+    "Allocate each thread's state in the SM's large on-chip register file at kernel launch.",
+    "When the active warp issues a DRAM load and stalls, mark it waiting.",
+    "Hardware warp scheduler immediately dispatches an instruction from another ready warp in one cycle."
+  ],
+  "boundary": "When per-thread register usage shrinks resident occupancy below the Little's Law latency-hiding threshold, ALU utilization collapses.",
+  "precise_terms": [
+    {
+      "term": "Latency hiding (hardware multithreading)",
+      "plain_anchor": "covering long memory-fetch stalls by switching in one cycle to another resident ready warp"
+    },
+    {
+      "term": "Occupancy",
+      "plain_anchor": "fraction of maximum active warps resident on a GPU core, bounded by register and shared-memory usage"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/stanford-cs149-home.html",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers throughput-oriented GPU latency hiding from Stanford CS149; latency-sensitive single-thread jobs still run faster on CPUs.",
+    "source_sha256": "d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c"
+  },
+  "challenge": "Do GPUs make individual DRAM fetches faster than CPUs? No: DRAM latency is still hundreds of cycles; GPUs hide that wait by keeping many other warps working meanwhile.",
+  "transfer": {
+    "scenario": "A programmer launches a GPU kernel with only 4 threads per streaming multiprocessor, each fetching random memory addresses. Why is the GPU 95% idle even though memory bandwidth is barely used?",
+    "question": "Why does launching so few threads leave the GPU idle, and what resource limit can cause the same symptom at high thread counts?"
+  },
+  "rubric": {
+    "strong": "Identifies insufficient thread occupancy to hide memory latency and recommends launching more warps while keeping per-thread register pressure low.",
+    "partial": "Says 4 threads is too few for a GPU without explaining latency hiding via zero-cycle warp switching.",
+    "misconception": "Thinks GPUs make individual memory fetches faster than CPUs."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
