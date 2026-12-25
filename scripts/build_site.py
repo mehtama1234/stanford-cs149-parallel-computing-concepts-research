@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the local-only Signal Desk editorial reader from Why-Ladder packets and zero-GPU lab results."""
+"""Build the local-only Signal Desk editorial reader from Why-Ladder packets and local lab results."""
 from __future__ import annotations
 
 import hashlib
