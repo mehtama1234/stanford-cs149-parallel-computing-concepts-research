@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Why GPUs Keep Thousands of Extra Threads Active Just to Hide Memory Wait — Stanford CS149 (Parallel Computing)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/palette.css">
 <style id="s2s-house-kit">
 @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
@@ -64,7 +64,7 @@
         <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>By overlapping one warp&#x27;s 400-cycle memory fetch with other warps&#x27; math instructions, the arithmetic units stay saturated without needing giant out-of-order CPU caches.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>DRAM latency takes hundreds of clock cycles; hiding latency via fast context switching trades single-thread latency for massive aggregate throughput.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>A chess grandmaster playing 40 boards simultaneously—while 39 opponents are thinking, the grandmaster is always making a move on the one board that is ready.</p></div>
-        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If a kernel uses too many registers per thread, fewer warps fit on the core, leaving too few ready warps to cover the memory stall and dropping utilization.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If a GPU program uses too many registers per thread, fewer warps fit on the core, leaving too few ready warps to cover the memory stall and dropping utilization.</p></div>
       </div>
     </section>
     <section class="sd-section">
@@ -72,7 +72,7 @@
       <div class="sd-box">
         <p><strong>Familiar situation:</strong> A short-order cook grilling ten burgers while twenty fries are in the fryer instead of staring at one burger until it finishes.</p>
         <p><strong>What the analogy does not preserve:</strong> A cook still pays seconds to walk between stations, whereas GPU hardware stores all active warp registers on-chip for zero-cycle switching.</p>
-        <p><strong>Unfamiliar transfer puzzle:</strong> A programmer launches a GPU kernel with only 4 threads per streaming multiprocessor, each fetching random memory addresses. Why is the GPU 95% idle even though memory bandwidth is barely used?</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A programmer launches a GPU program with only 4 threads per streaming multiprocessor, each fetching random memory addresses. Why is the GPU 95% idle even though memory bandwidth is barely used?</p>
         <p><strong>Same mechanism:</strong> Low occupancy leaves too few runnable warps to hide 400-cycle memory latency.</p>
         <p><strong>Strong answer:</strong> Identifies insufficient thread occupancy to hide memory latency and recommends launching more warps / reducing per-thread register pressure.</p>
         <p><strong>Partial answer:</strong> Says 4 threads is too few for a GPU without explaining latency hiding via zero-cycle warp switching.</p>

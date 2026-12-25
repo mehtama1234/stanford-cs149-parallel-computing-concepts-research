@@ -27,7 +27,7 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-READER_CSS = """/* Local-only Signal Desk Reader layered on kit tokens */
+READER_CSS = """/* Local-only Signal Desk Reader layered on kit palette */
 body {
   margin: 0;
   font-family: var(--serif, "Source Serif 4", Georgia, serif);
@@ -163,7 +163,7 @@ def page_shell(title: str, meta: dict, body: str) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)} — {esc(meta["short_title"])}</title>
-  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/palette.css">
 <style id="s2s-house-kit">
 @font-face {{ font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }}
 @font-face {{ font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }}

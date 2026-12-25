@@ -13,7 +13,7 @@
     "why_that_matters": "DRAM latency takes hundreds of clock cycles; hiding latency via fast context switching trades single-thread latency for massive aggregate throughput.",
     "fundamental_limit": "waiting_or_movement",
     "simple_picture": "A chess grandmaster playing 40 boards simultaneously—while 39 opponents are thinking, the grandmaster is always making a move on the one board that is ready.",
-    "disproof_test": "If a kernel uses too many registers per thread, fewer warps fit on the core, leaving too few ready warps to cover the memory stall and dropping utilization."
+    "disproof_test": "If a GPU program uses too many registers per thread, fewer warps fit on the core, leaving too few ready warps to cover the memory stall and dropping utilization."
   },
   "mml": {
     "question_and_purpose": "How can a GPU stay 100% busy when fetching a single number from memory takes hundreds of clock ticks?",
@@ -29,7 +29,7 @@
     "familiar_situation": "A short-order cook grilling ten burgers while twenty fries are in the fryer instead of staring at one burger until it finishes.",
     "what_analogy_does_not_preserve": "A cook still pays seconds to walk between stations, whereas GPU hardware stores all active warp registers on-chip for zero-cycle switching.",
     "transfer": {
-      "unfamiliar_puzzle": "A programmer launches a GPU kernel with only 4 threads per streaming multiprocessor, each fetching random memory addresses. Why is the GPU 95% idle even though memory bandwidth is barely used?",
+      "unfamiliar_puzzle": "A programmer launches a GPU program with only 4 threads per streaming multiprocessor, each fetching random memory addresses. Why is the GPU 95% idle even though memory bandwidth is barely used?",
       "same_mechanism_note": "Low occupancy leaves too few runnable warps to hide 400-cycle memory latency."
     },
     "rubric": {
