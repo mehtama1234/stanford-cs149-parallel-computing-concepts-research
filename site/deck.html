@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Hardware Rules Decide Parallel Speed — CS149 Deck</title>
+<style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+  :root {
+    --bg: #f4ede1;
+    --surface: #fbf8f2;
+    --surface-alt: #ece4d5;
+    --line: #dccfba;
+    --ink: #211a16;
+    --muted: #54493f;
+    --line-strong: #8f7d69;
+    --espresso: #3a2e26;
+    --umber: #3a2e26;
+    --sand: #e3b98f;
+    --accent: #9b4019;
+    --rust: #9b4019;
+    --copper: #9b4019;
+    --teal: #8f7d69;
+    --accent-soft: rgba(155, 64, 25, 0.10);
+    --teal-soft: rgba(143, 125, 105, 0.10);
+    --umber-soft: rgba(58, 46, 38, 0.08);
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Inter Tight', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); height: 100%;
+  }
+  .deck-chrome {
+    position: fixed; top: 0; left: 0; right: 0; height: 52px;
+    background: var(--surface-alt); border-bottom: 1.5px solid var(--line-strong);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; z-index: 40; gap: 12px;
+  }
+  .chrome-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .chrome-brand { font: 700 0.95rem/1.1 var(--font-display); color: var(--espresso); white-space: nowrap; }
+  .chrome-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chrome-links a {
+    font: 600 12px/1 var(--font-body); color: var(--muted); text-decoration: none;
+    padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface);
+  }
+  .chrome-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .chrome-controls { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--espresso);
+    font: 600 12px/1 var(--font-body); padding: 7px 11px; border-radius: 7px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--espresso); color: var(--bg); border-color: var(--espresso); }
+  .slide-counter {
+    font: 600 12px/1 var(--font-mono); color: var(--espresso);
+    padding: 0 6px; min-width: 68px; text-align: center;
+  }
+  .progress-track { position: fixed; top: 52px; left: 0; right: 0; height: 3px; background: var(--line); z-index: 40; }
+  .progress-fill { height: 100%; background: var(--accent); width: 10%; transition: width 180ms ease; }
+  .stage {
+    padding: 68px 24px 24px; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .slide {
+    display: none; width: 100%; max-width: 1200px; min-height: 620px;
+    background: var(--surface); border: 1.5px solid var(--line-strong);
+    border-top: 5px solid var(--accent); border-radius: 12px;
+    padding: 28px 34px 24px; box-shadow: 0 10px 30px rgba(33, 26, 22, 0.06);
+    flex-direction: column; justify-content: space-between; gap: 16px;
+  }
+  .slide.active { display: flex; }
+  .slide-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px;
+  }
+  .eyebrow {
+    font: 700 11px/1.2 var(--font-mono); text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--copper); margin: 0 0 5px;
+  }
+  .slide h1, .slide h2 { margin: 0; font-family: var(--font-display); color: var(--espresso); line-height: 1.18; }
+  .slide h1 { font-size: clamp(1.7rem, 2.7vw, 2.3rem); }
+  .slide h2 { font-size: clamp(1.3rem, 2.0vw, 1.7rem); }
+  .dek { margin: 6px 0 0; color: var(--muted); font-size: 0.96rem; line-height: 1.45; max-width: 78ch; }
+  .limit-pill {
+    font: 700 11px/1 var(--font-mono); text-transform: uppercase; padding: 6px 10px;
+    border-radius: 999px; border: 1.5px solid var(--teal);
+    background: var(--teal-soft); color: var(--muted); white-space: nowrap;
+  }
+  .limit-pill--copper { border-color: var(--copper); background: var(--accent-soft); color: var(--copper); }
+  .limit-pill--umber { border-color: var(--umber); background: var(--umber-soft); color: var(--umber); }
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: start; flex: 1; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; flex: 1; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+  .card--accent { border-left: 4px solid var(--accent); }
+  .card--teal { border-left: 4px solid var(--teal); }
+  .card--umber { border-left: 4px solid var(--umber); }
+  .card h3 { margin: 0 0 6px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .card p, .card li { margin: 0; font-size: 0.88rem; line-height: 1.48; color: var(--ink); }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .card li + li { margin-top: 5px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .kpi { background: var(--surface-alt); border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; }
+  .kpi span { display: block; font: 600 10.5px/1.2 var(--font-mono); text-transform: uppercase; color: var(--muted); }
+  .kpi strong { display: block; margin-top: 4px; font: 700 1.15rem/1.15 var(--font-mono); color: var(--espresso); }
+  .kpi strong.teal { color: var(--muted); }
+  .kpi strong.copper { color: var(--copper); }
+  .visual-box {
+    background: var(--surface-alt); border: 1.5px solid var(--line-strong);
+    border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .visual-box svg {
+    width: 100%; height: auto; display: block; background: #fbf8f2;
+    border: 1px solid var(--line); border-radius: 6px;
+  }
+  .callout-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .callout-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; line-height: 1.4; color: var(--ink); }
+  .cnum {
+    flex: 0 0 20px; height: 20px; border-radius: 999px; background: var(--espresso);
+    color: var(--bg); font: 700 11px/20px var(--font-mono); text-align: center;
+  }
+  .cnum--teal { background: var(--teal); }
+  .cnum--copper { background: var(--accent); }
+  .xr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .xr-card { background: var(--bg); border: 1px solid var(--line-strong); border-top: 3.5px solid var(--teal); border-radius: 8px; padding: 12px 14px; }
+  .xr-card.copper { border-top-color: var(--accent); }
+  .xr-card.umber { border-top-color: var(--umber); }
+  .xr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .xr-top code { font: 700 11.5px/1.2 var(--font-mono); color: var(--espresso); background: var(--surface-alt); padding: 3px 6px; border-radius: 4px; }
+  .xr-count { font: 700 12px/1 var(--font-mono); color: var(--copper); }
+  .xr-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+  .xr-bar > span { display: block; height: 100%; background: var(--accent); }
+  .slide-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--line); padding-top: 10px;
+    font: 500 11.5px/1.2 var(--font-mono); color: var(--muted);
+  }
+  .overview-overlay {
+    display: none; position: fixed; inset: 55px 0 0 0;
+    background: rgba(244, 237, 225, 0.97); z-index: 35; padding: 24px; overflow-y: auto;
+  }
+  .overview-overlay.open { display: block; }
+  .overview-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .ov-card {
+    background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 9px;
+    padding: 12px 14px; cursor: pointer; text-align: left;
+  }
+  .ov-card:hover, .ov-card.current { border-color: var(--accent); box-shadow: 0 4px 12px rgba(155, 64, 25, 0.14); }
+  .ov-card small { font: 700 10.5px/1 var(--font-mono); color: var(--copper); text-transform: uppercase; }
+  .ov-card h4 { margin: 5px 0 4px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .ov-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .notes-drawer {
+    display: none; position: fixed; left: 20px; right: 20px; bottom: 14px;
+    max-width: 1200px; margin: 0 auto; background: var(--espresso); color: var(--bg);
+    border-radius: 10px; padding: 14px 18px; z-index: 45; box-shadow: 0 10px 30px rgba(33,26,22,0.28);
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer header {
+    display: flex; justify-content: space-between; align-items: center;
+    font: 700 11px/1 var(--font-mono); text-transform: uppercase; color: #f4ede1; margin-bottom: 6px;
+  }
+  .notes-drawer p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-2-eq, .xr-grid { grid-template-columns: 1fr; }
+    .slide { padding: 18px; min-height: auto; }
+  }
+  @media print {
+    @page { size: landscape; margin: 0.4in; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { background: #fbf8f2; height: auto; }
+    .deck-chrome, .progress-track, .overview-overlay, .notes-drawer { display: none !important; }
+    .stage { padding: 0; display: block; min-height: 0; }
+    .slide {
+      display: flex !important; box-shadow: none; border: 1.5px solid #8f7d69;
+      min-height: 6.7in; max-width: none; margin: 0;
+      break-inside: avoid; page-break-inside: avoid; page-break-after: always; break-after: page;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+  .sd-ico { flex-shrink: 0; vertical-align: middle; }
+  h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
+</style>
+</head>
+<body>
+<header class="deck-chrome">
+  <div class="chrome-left">
+    <span class="chrome-brand">Stanford CS149 · Executive Deck</span>
+    <nav class="chrome-links" aria-label="Course pages">
+      <a href="index.html">Portal</a>
+      <a href="learn.html">Study Cards</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+  <div class="chrome-controls">
+    <button type="button" class="btn" id="btn-prev" title="Previous (ArrowLeft)">&larr; Prev</button>
+    <span class="slide-counter" id="slide-counter">1 / 8</span>
+    <button type="button" class="btn" id="btn-next" title="Next (ArrowRight / Space)">Next &rarr;</button>
+    <button type="button" class="btn" id="btn-grid" title="All Frames Grid (G)">Grid (G)</button>
+    <button type="button" class="btn" id="btn-notes" title="Speaker Notes (N)">Notes (N)</button>
+    <button type="button" class="btn" onclick="window.print()" title="Export 1 frame per page">Print / Save PDF</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="stage" id="deck-stage">
+  <section class="slide active" data-title="Six Hardware Ceilings Decide Core Scaling" data-notes="Introduce the 6 hardware ceilings that govern parallel speedup in CS149.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Core Thesis · Stanford CS149</p>
+        <h1>Six Hardware Rules Decide Whether Extra Cores <em>Actually Add Speed</em></h1>
+        <p class="dek">Two programs on the exact same parallel chip see wildly different speedups—from near-zero gain to full scaling.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">6 Mechanisms · 6 Labs</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Why Core Count Alone Never Guarantees Speed</h3>
+          <ul>
+            <li><strong>Serial &amp; Branch Caps:</strong> 10% serial code caps 1,000 cores at <strong>9.91x</strong>; 4-way branches cut lanes to <strong>25%</strong>.</li>
+            <li><strong>Data Movement &amp; Coherence:</strong> 2D tiles halve border traffic (<strong>2.0x</strong>); 64B padding stops L1 bouncing.</li>
+            <li><strong>Balance &amp; Latency Hiding:</strong> Work stealing cuts skew <strong>3.16x</strong>; 24 warps reach <strong>100%</strong> utilization.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>1,000 Cores (s=0.10)</span><strong class="copper">9.91x (&lt;10x)</strong></div>
+          <div class="kpi"><span>2D Tile Cut</span><strong class="teal">2.0x traffic</strong></div>
+          <div class="kpi"><span>Work Stealing</span><strong class="teal">3.16x faster</strong></div>
+          <div class="kpi"><span>24 Warps Util</span><strong class="teal">100%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 540 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six Hardware Ceilings Beneath Parallel Core Counts">
+<rect x="0" y="0" width="540" height="285" fill="#fbf8f2"/>
+<text x="270" y="24" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Six Hardware Ceilings Beneath Parallel Core Counts</text>
+<g><polygon points="100,66 230,100 230,118 100,84" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,100 360,66 360,84 230,118" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,32 360,66 230,100 100,66" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="230" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Amdahl Serial Cap</text><text x="230" y="77" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">s=0.10 caps 1,000 cores at 9.91x</text></g>
+<line x1="362" y1="66" x2="383" y2="66" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="395" cy="66" r="10" fill="#9b4019"/>
+<text x="395" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">1</text>
+<g><polygon points="100,111 230,145 230,163 100,129" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="230,145 360,111 360,129 230,163" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="230,77 360,111 230,145 100,111" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="230" y="109" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">SIMD Branch Masking</text><text x="230" y="122" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">4-way switch cuts lanes to 25%</text></g>
+<line x1="362" y1="111" x2="383" y2="111" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="395" cy="111" r="10" fill="#3a2e26"/>
+<text x="395" y="115" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">2</text>
+<g><polygon points="100,156 230,190 230,208 100,174" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,190 360,156 360,174 230,208" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,122 360,156 230,190 100,156" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="230" y="154" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">2D Tile &amp; 64B Pad</text><text x="230" y="167" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">2.0x border cut; 8 isolated lines</text></g>
+<line x1="362" y1="156" x2="383" y2="156" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="395" cy="156" r="10" fill="#9b4019"/>
+<text x="395" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">3</text>
+<g><polygon points="100,201 230,235 230,253 100,219" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,235 360,201 360,219 230,253" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,167 360,201 230,235 100,201" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="230" y="199" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Stealing &amp; 24 Warps</text><text x="230" y="212" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">3.16x balance; 128-reg cliff</text></g>
+<line x1="362" y1="201" x2="383" y2="201" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="395" cy="201" r="10" fill="#9b4019"/>
+<text x="395" y="205" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">4</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span>Serial steps and divergent branches cap raw core and lane counts.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>2D tiles, 64B padding, and work stealing keep cores fed without bouncing.</span></li>
+          <li><span class="cnum cnum--copper">3</span><span>24 resident warps hide 400-cycle waits until register limits bind.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS149 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>1 / 8 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="Parallel Mechanisms Mapped to Limits" data-notes="Show how CS149 reduces to waiting_or_movement and boundary_constraint.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Fundamental Limits</p>
+        <h2>Every Parallel Bottleneck Bottoms Out in <em>Movement or Lockstep Boundaries</em></h2>
+        <p class="dek">Five mechanisms wait on data or serial steps; one hits shared-decoder lockstep boundaries.</p>
+      </div>
+      <span class="limit-pill">6 Verified Labs</span>
+    </div>
+    <div class="xr-grid">
+      <div class="xr-card copper"><div class="xr-top"><code>waiting_or_movement</code><span class="xr-count">5 Mechanisms</span></div><div class="xr-bar"><span style="width:100%"></span></div><p style="font-size:0.84rem;line-height:1.45;margin:0;"><strong>Labs 01, 03, 04, 05, 06:</strong> Serial steps (9.91x cap), 1D borders (2x), 64B false sharing, skewed splits (3.16x), and 400-cycle stalls.</p></div>
+      <div class="xr-card"><div class="xr-top"><code>boundary_constraint</code><span class="xr-count">1 Mechanism</span></div><div class="xr-bar"><span style="width:35%"></span></div><p style="font-size:0.84rem;line-height:1.45;margin:0;"><strong>Lab 02:</strong> Shared warp fetch-and-decode forces 2-way (50%) and 4-way (25%) lane masking.</p></div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS149 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>2 / 8 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="A 10% Serial Step Caps 1,000 Cores Below 10x Speedup" data-notes="Why Buying 15.6x More Cores Yields Only 13.0% More Speed:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Rule 01 · waiting_or_movement</p>
+        <h2>A 10% Serial Step Caps 1,000 Cores Below 10x Speedup</h2>
+        <p class="dek">When a fixed job has a serial fraction s that must run on one core, total runtime is T(P) = s + (1 - s)/P and speedup never reaches 1/s.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Hardware Rule</h3>
+          <ul>
+            <li>When a fixed job has a serial fraction <code>s</code> that must run on one core, total runtime is <code>T(P) = s + (1 - s)/P</code> and speedup never reaches <code>1/s</code>.</li>
+            <li>In <code>lab01</code> at <code>s = 0.10</code>, <code>8</code> cores reach <code>4.7059x</code>, <code>64</code> cores reach <code>8.7671x</code>, and <code>1,000</code> cores reach only <code>9.9108x</code> below the <code>10.0x</code> cap. Jumping <code>15.6x</code> in core count from <code>64</code> to <code>1,000</code> buys only <code>13.0%</code> more speed.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Speedup at P = 8 cores (s=0.10)</span><strong class="copper">4.71x</strong></div>
+          <div class="kpi"><span>Speedup at P = 64 cores</span><strong class="copper">8.77x</strong></div>
+          <div class="kpi"><span>Speedup at P = 1,000 cores</span><strong class="copper">9.91x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Amdahl Speedup vs. Core Count (s = 0.10 Serial Fraction)">
+<rect x="0" y="0" width="640" height="250" fill="#fbf8f2"/>
+<text x="20" y="24" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Amdahl Speedup vs. Core Count (s = 0.10 Serial Fraction)</text>
+<line x1="62" y1="46" x2="62" y2="212" stroke="#8f7d69" stroke-width="1.2"/>
+<line x1="62" y1="212" x2="616" y2="212" stroke="#8f7d69" stroke-width="1.2"/>
+<text x="339" y="242" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Processor Cores (P)</text>
+<text x="14" y="129" text-anchor="middle" transform="rotate(-90 14 129)" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Speedup (x)</text>
+<polyline points="62.0,212.0 65.9,143.6 96.9,68.7 203.4,52.3 616.0,47.7" fill="none" stroke="#9b4019" stroke-width="2.4"/>
+<circle cx="62.0" cy="212.0" r="3.5" fill="#9b4019"/>
+<circle cx="65.9" cy="143.6" r="3.5" fill="#9b4019"/>
+<circle cx="96.9" cy="68.7" r="3.5" fill="#9b4019"/>
+<circle cx="203.4" cy="52.3" r="3.5" fill="#9b4019"/>
+<circle cx="616.0" cy="47.7" r="3.5" fill="#9b4019"/>
+<text x="610.0" y="41.7" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">Actual Speedup (s=0.10)</text>
+<polyline points="62.0,46.0 616.0,46.0" fill="none" stroke="#54493f" stroke-width="2.4" stroke-dasharray="5,4"/>
+<circle cx="62.0" cy="46.0" r="3.5" fill="#54493f"/>
+<circle cx="616.0" cy="46.0" r="3.5" fill="#54493f"/>
+<text x="610.0" y="40.0" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#54493f">10.0x Hard Cap</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span>Serial Bottleneck: At s = 0.10, 64 cores already reach 8.77x of the 10.0x ceiling.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>Diminishing Returns: Scaling to 1,000 cores adds only 13.0% speed unless problem size grows too.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS149 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>3 / 8 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="Divergent Branches Halve Lockstep Lane Utilization" data-notes="How Shared Instruction Decoders Penalize Mixed Branches:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Rule 02 · boundary_constraint</p>
+        <h2>Divergent Branches Halve Lockstep Lane Utilization</h2>
+        <p class="dek">Vector units and GPU warps share one instruction fetch-and-decode unit across W lanes (W = 32 in a GPU warp) to pack more math units onto silicon.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">boundary_constraint</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Hardware Rule</h3>
+          <ul>
+            <li>Vector units and GPU warps share one instruction fetch-and-decode unit across <code>W</code> lanes (<code>W = 32</code> in a GPU warp) to pack more math units onto silicon.</li>
+            <li>In <code>lab02</code>, coherent execution achieves <code>100%</code> lane utilization in <code>1</code> pass. A 2-way <code>if/else</code> split cuts utilization to <code>50%</code> (<code>2</code> passes), and a 4-way <code>switch</code> split cuts utilization to <code>25%</code> (<code>4</code> passes). Sorting work items by branch outcome restores full utilization.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Coherent warp utilization (1 pass)</span><strong class="teal">100%</strong></div>
+          <div class="kpi"><span>2-way if/else utilization (2 passes)</span><strong class="copper">50%</strong></div>
+          <div class="kpi"><span>4-way switch utilization (4 passes)</span><strong class="copper">25%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 760 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Active SIMD / Warp Lane Utilization (%)">
+<rect x="0" y="0" width="760" height="206" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Active SIMD / Warp Lane Utilization (%)</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab02 (W = 32 shared-fetch lanes)</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Coherent Path (1 pass)</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="368.2" height="24" rx="4" fill="#9b4019"/>
+<text x="596.2" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">100%  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">2-Way if/else (2 passes)</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="184.1" height="24" rx="4" fill="#8f7d69"/>
+<text x="412.1" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">50%  [2]</text>
+<text x="208" y="158" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">4-Way switch (4 passes)</text>
+<rect x="220" y="142" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="142" width="92.0" height="24" rx="4" fill="#8f7d69"/>
+<text x="320.0" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">25%  [3]</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span>Coherent Execution (100%): All 32 lanes execute useful math together in a single pass.</span></li>
+          <li><span class="cnum cnum--copper">2</span><span>Masked Passes (50% / 25%): Divergent paths serialize passes while inactive lanes sit masked off.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS149 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>4 / 8 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="Square Grid Tiles Halve Network Border Traffic" data-notes="Matching Partition Geometry to Bandwidth Limits:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Rule 03 · waiting_or_movement</p>
+        <h2>Square Grid Tiles Halve Network Border Traffic</h2>
+        <p class="dek">On distributed grids, useful math scales with interior area (L^2) while network border traffic scales with perimeter (4L).</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Hardware Rule</h3>
+          <ul>
+            <li>On distributed grids, useful math scales with interior area (<code>L^2</code>) while network border traffic scales with perimeter (<code>4L</code>).</li>
+            <li>In <code>lab03</code> on a <code>1024 x 1024</code> grid across <code>16</code> nodes (<code>65,536</code> cells per node), 1D strips (<code>64 x 1024</code>) exchange <code>2,048</code> border cells per node per step, while 2D square tiles (<code>256 x 256</code>) exchange <code>1,024</code> border cells—a <code>2.0x</code> traffic cut.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>1D strip border cells / node / step</span><strong class="copper">2,048</strong></div>
+          <div class="kpi"><span>2D square border cells / node / step</span><strong class="teal">1,024</strong></div>
+          <div class="kpi"><span>Network border traffic reduction</span><strong class="teal">2.0x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 620 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1024x1024 Grid Across 16 Nodes (65,536 Cells/Node)">
+<rect x="0" y="0" width="620" height="270" fill="#fbf8f2"/>
+<text x="310" y="22" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">1024x1024 Grid Across 16 Nodes (65,536 Cells/Node)</text>
+<rect x="16" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#dccfba" stroke-width="1.2"/>
+<text x="153" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#54493f">1D Strip (64 x 1024)</text>
+<rect x="330" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#9b4019" stroke-width="1.4"/>
+<text x="467" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">2D Square Tile (256 x 256)</text>
+<path d="M 296 141 L 322 141" stroke="#211a16" stroke-width="2.2"/>
+<polygon points="326,141 318,136 318,146" fill="#211a16"/>
+<g><polygon points="61,96 153,120 153,135 61,111" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,120 245,96 245,111 153,135" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,72 245,96 153,120 61,96" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">Long Perimeter</text><text x="153" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">2,048 border cells/step</text></g>
+<g><polygon points="61,158 153,182 153,197 61,173" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,182 245,158 245,173 153,197" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,134 245,158 153,182 61,158" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">O(P) Scaling</text><text x="153" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">2x higher bandwidth</text></g>
+<g><polygon points="375,96 467,120 467,135 375,111" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,120 559,96 559,111 467,135" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,72 559,96 467,120 375,96" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Compact Perimeter</text><text x="467" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">1,024 border cells/step</text></g>
+<g><polygon points="375,158 467,182 467,197 375,173" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,182 559,158 559,173 467,197" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,134 559,158 467,182 375,158" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">2.0x Less Traffic</text><text x="467" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">O(sqrt(P)) scaling</text></g>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span>2.0x Traffic Cut: Square 256x256 tiles halve perimeter exchange from 2,048 to 1,024 cells.</span></li>
+          <li><span class="cnum cnum--copper">2</span><span>Latency Boundary: Only tiny grids where startup latency dominates favor 2 neighbors over 4.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS149 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>5 / 8 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="64-Byte Cache Lines Serialize Unpadded Lock-Free Writes" data-notes="Why Lock-Free Code Still Stalls Without Padding:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Rule 04 · waiting_or_movement</p>
+        <h2>64-Byte Cache Lines Serialize Unpadded Lock-Free Writes</h2>
+        <p class="dek">Multicore cache coherence tracks ownership in fixed 64-byte cache lines, not individual 4-byte integers.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Hardware Rule</h3>
+          <ul>
+            <li>Multicore cache coherence tracks ownership in fixed <code>64-byte</code> cache lines, not individual 4-byte integers.</li>
+            <li>In <code>lab04</code>, eight 4-byte per-thread counters (<code>32</code> bytes total) sit on <code>1</code> shared 64-byte cache line, causing every write to invalidate other cores' private L1 copies (false sharing). Padding each counter to <code>64</code> bytes isolates them onto <code>8</code> separate cache lines, eliminating coherence ping-pong.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Coherence ownership granularity</span><strong class="copper">64 B</strong></div>
+          <div class="kpi"><span>8 unpadded 4B counters (collision)</span><strong class="copper">1 line</strong></div>
+          <div class="kpi"><span>8 padded 64B counters (isolated)</span><strong class="teal">8 lines</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 620 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Per-Thread Counter Layout in L1 Cache">
+<rect x="0" y="0" width="620" height="270" fill="#fbf8f2"/>
+<text x="310" y="22" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Per-Thread Counter Layout in L1 Cache</text>
+<rect x="16" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#dccfba" stroke-width="1.2"/>
+<text x="153" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#54493f">Unpadded (1 Shared Line)</text>
+<rect x="330" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#9b4019" stroke-width="1.4"/>
+<text x="467" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">64-Byte Padded (8 Lines)</text>
+<path d="M 296 141 L 322 141" stroke="#211a16" stroke-width="2.2"/>
+<polygon points="326,141 318,136 318,146" fill="#211a16"/>
+<g><polygon points="61,96 153,120 153,135 61,111" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,120 245,96 245,111 153,135" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,72 245,96 153,120 61,96" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">8 x 4B = 32B</text><text x="153" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">All on 1 64B line</text></g>
+<g><polygon points="61,158 153,182 153,197 61,173" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,182 245,158 245,173 153,197" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,134 245,158 153,182 61,158" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">L1 Ping-Pong</text><text x="153" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Every write invalidates</text></g>
+<g><polygon points="375,96 467,120 467,135 375,111" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,120 559,96 559,111 467,135" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,72 559,96 467,120 375,96" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">1 Counter / Line</text><text x="467" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">8 isolated 64B lines</text></g>
+<g><polygon points="375,158 467,182 467,197 375,173" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,182 559,158 559,173 467,197" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,134 559,158 467,182 375,158" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Zero Bouncing</text><text x="467" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Local L1 write hits</text></g>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span>Coherence Ping-Pong: Sharing a 64-byte line forces cores to pass exclusive ownership on every write.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>Thread-Local or Padded: Isolating counters onto 8 separate 64-byte lines eliminates invalidations.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS149 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>6 / 8 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="Local Queues With Work Stealing Beat Static Splits 3.16x" data-notes="Balancing Stragglers Against Queue Overhead:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Rule 05 · waiting_or_movement</p>
+        <h2>Local Queues With Work Stealing Beat Static Splits 3.16x</h2>
+        <p class="dek">Static equal-count splits wait for the slowest chunk, while one shared queue serializes cores behind a lock. Local double-ended queues let workers pop recent tasks from the top without locks while idle workers steal older chunks from a busy neighbor&#x27;s bottom.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Hardware Rule</h3>
+          <ul>
+            <li>Static equal-count splits wait for the slowest chunk, while one shared queue serializes cores behind a lock. Local double-ended queues let workers pop recent tasks from the top without locks while idle workers steal older chunks from a busy neighbor's bottom.</li>
+            <li>In <code>lab05</code> on a skewed 8-core workload, work stealing cuts completion time from <code>96.0</code> to <code>30.4</code> time units (<code>3.16x</code> speedup). Sweeping task count from <code>N = 16</code> (<code>25.1</code> units) to <code>N = 4,096</code> (<code>50.6</code> units) shows scheduling overhead eventually outweighs balance gains when tasks become too tiny.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Static split runtime (units)</span><strong class="copper">96.0</strong></div>
+          <div class="kpi"><span>Work-stealing runtime (3.16x)</span><strong class="teal">30.4</strong></div>
+          <div class="kpi"><span>Granularity crossover (N=16 -&gt; 4096)</span><strong class="copper">25.1 -&gt; 50.6</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="8-Core Completion Time (Lower Is Better)">
+<rect x="0" y="0" width="760" height="248" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">8-Core Completion Time (Lower Is Better)</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab05 (3.16x speedup from work stealing; N=4,096 shows overhead crossover)</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Work Stealing (N=16 coarse)</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="96.8" height="24" rx="4" fill="#9b4019"/>
+<text x="324.8" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">25.1 units  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Work Stealing (Skewed)</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="117.3" height="24" rx="4" fill="#9b4019"/>
+<text x="345.3" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">30.4 units (3.16x)  [2]</text>
+<text x="208" y="158" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Too-Fine Tasks (N=4,096)</text>
+<rect x="220" y="142" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="142" width="195.2" height="24" rx="4" fill="#8f7d69"/>
+<text x="423.2" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">50.6 units (Overhead)</text>
+<text x="208" y="200" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Static Equal-Count Split</text>
+<rect x="220" y="184" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="184" width="370.3" height="24" rx="4" fill="#8f7d69"/>
+<text x="598.3" y="200" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">96.0 units (Straggler)  [3]</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span>3.16x Speedup (30.4 vs 96.0): Idle cores steal work from busy neighbors' bottom without central locks.</span></li>
+          <li><span class="cnum cnum--copper">2</span><span>Granularity Crossover: Splitting into 4,096 tiny tasks doubles runtime from 25.1 to 50.6 units.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS149 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>7 / 8 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="24 Resident Warps Hide 400-Cycle Memory Waits Until Register Limits Bind" data-notes="Why Register Footprint Controls Memory-Latency Hiding:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Rule 06 · waiting_or_movement</p>
+        <h2>24 Resident Warps Hide 400-Cycle Memory Waits Until Register Limits Bind</h2>
+        <p class="dek">A GPU streaming multiprocessor keeps dozens of warp contexts resident in an on-chip register file and switches to a ready warp in one clock cycle whenever the active warp stalls on main memory.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Hardware Rule</h3>
+          <ul>
+            <li>A GPU streaming multiprocessor keeps dozens of warp contexts resident in an on-chip register file and switches to a ready warp in one clock cycle whenever the active warp stalls on main memory.</li>
+            <li>In <code>lab06</code>, holding <code>2</code> resident warps yields only <code>9.5%</code> math-unit utilization, while <code>24</code> resident warps reach <code>100%</code>. Raising register demand per thread hits a cliff at <code>128</code> registers/thread: resident warps drop from <code>21</code> (at <code>96</code> registers, <code>100%</code> utilization) to <code>16</code> (<code>76.2%</code>), and down to <code>8</code> warps (<code>38.1%</code>) at <code>256</code> registers/thread.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Utilization with 2 resident warps</span><strong class="copper">9.5%</strong></div>
+          <div class="kpi"><span>Utilization with 24 warps</span><strong class="teal">100%</strong></div>
+          <div class="kpi"><span>Cliff at 128 regs/thread (16 warps)</span><strong class="copper">76.2%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Math Utilization (%) vs. Resident Warps">
+<rect x="0" y="0" width="640" height="250" fill="#fbf8f2"/>
+<text x="20" y="24" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Math Utilization (%) vs. Resident Warps</text>
+<line x1="62" y1="46" x2="62" y2="212" stroke="#8f7d69" stroke-width="1.2"/>
+<line x1="62" y1="212" x2="616" y2="212" stroke="#8f7d69" stroke-width="1.2"/>
+<text x="339" y="242" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Resident Warps per SM</text>
+<text x="14" y="129" text-anchor="middle" transform="rotate(-90 14 129)" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Math Utilization (%)</text>
+<polyline points="62.0,212.0 213.1,159.5 414.5,89.7 540.5,46.0 616.0,46.0" fill="none" stroke="#9b4019" stroke-width="2.4"/>
+<circle cx="62.0" cy="212.0" r="3.5" fill="#9b4019"/>
+<circle cx="213.1" cy="159.5" r="3.5" fill="#9b4019"/>
+<circle cx="414.5" cy="89.7" r="3.5" fill="#9b4019"/>
+<circle cx="540.5" cy="46.0" r="3.5" fill="#9b4019"/>
+<circle cx="616.0" cy="46.0" r="3.5" fill="#9b4019"/>
+<text x="610.0" y="40.0" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">Utilization %</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span>Latency Hiding (24 Warps): 24 resident warps keep math units 100% busy across 400-cycle memory stalls.</span></li>
+          <li><span class="cnum cnum--copper">2</span><span>Register Cliff (128 -> 256): Exceeding 96 registers/thread cuts resident warps to 16 (76.2%) and 8 (38.1%).</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS149 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>8 / 8 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+</main>
+
+<div class="overview-overlay" id="overview-overlay" aria-label="All frames grid">
+  <div class="overview-grid" id="overview-grid"></div>
+</div>
+
+<aside class="notes-drawer" id="notes-drawer" aria-label="Speaker notes">
+  <header>
+    <span id="notes-title">Speaker Notes</span>
+    <button type="button" class="btn" id="btn-close-notes" style="padding:4px 8px;">Close (N)</button>
+  </header>
+  <p id="notes-body"></p>
+</aside>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+  const counterEl = document.getElementById('slide-counter');
+  const fillEl = document.getElementById('progress-fill');
+  const overviewOverlay = document.getElementById('overview-overlay');
+  const overviewGrid = document.getElementById('overview-grid');
+  const notesDrawer = document.getElementById('notes-drawer');
+  const notesTitle = document.getElementById('notes-title');
+  const notesBody = document.getElementById('notes-body');
+  const btnGrid = document.getElementById('btn-grid');
+  const btnNotes = document.getElementById('btn-notes');
+
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ov-card' + (idx === current ? ' current' : '');
+      const eyebrow = s.querySelector('.eyebrow')?.textContent || `Frame ${idx + 1}`;
+      const title = s.dataset.title || `Frame ${idx + 1}`;
+      const dek = s.querySelector('.dek')?.textContent || '';
+      card.innerHTML = `<small>${String(idx + 1).padStart(2, '0')} · ${eyebrow.split('·')[0]}</small><h4>${title}</h4><p>${dek.slice(0, 95)}${dek.length > 95 ? '…' : ''}</p>`;
+      card.addEventListener('click', () => { goTo(idx); toggleGrid(false); });
+      overviewGrid.appendChild(card);
+    });
+  }
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counterEl.textContent = `${current + 1} / ${total}`;
+    fillEl.style.width = `${((current + 1) / total) * 100}%`;
+    notesTitle.textContent = `Speaker Notes · ${current + 1} / ${total} (${slides[current].dataset.title || ''})`;
+    notesBody.textContent = slides[current].dataset.notes || '';
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    if (overviewOverlay.classList.contains('open')) buildOverview();
+  }
+
+  function toggleGrid(force) {
+    const open = typeof force === 'boolean' ? force : !overviewOverlay.classList.contains('open');
+    overviewOverlay.classList.toggle('open', open);
+    btnGrid.classList.toggle('active', open);
+    if (open) buildOverview();
+  }
+
+  function toggleNotes(force) {
+    const open = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open');
+    notesDrawer.classList.toggle('open', open);
+    btnNotes.classList.toggle('active', open);
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  btnGrid.addEventListener('click', () => toggleGrid());
+  btnNotes.addEventListener('click', () => toggleNotes());
+  document.getElementById('btn-close-notes').addEventListener('click', () => toggleNotes(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'Home') { goTo(0); }
+    else if (e.key === 'End') { goTo(total - 1); }
+    else if (e.key === 'g' || e.key === 'G') { toggleGrid(); }
+    else if (e.key === 'n' || e.key === 'N') { toggleNotes(); }
+    else if (e.key === 'Escape') { toggleGrid(false); toggleNotes(false); }
+  });
+
+  const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+  if (hashMatch) {
+    const idx = parseInt(hashMatch[1], 10) - 1;
+    if (!Number.isNaN(idx)) goTo(idx);
+  } else { goTo(0); }
+})();
+</script>
+</body>
+</html>
