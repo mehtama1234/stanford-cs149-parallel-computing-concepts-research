@@ -1,6 +1,6 @@
 # A 10% Serial Step Caps 1,000 Cores Below 10x Speedup
 
-- **Domain:** `stanford-cs149-parallel-computing-concepts-research`
+- **Domain:** Stanford CS149: Parallel Computing
 - **Primary Source:** `raw-material/sources/stanford-cs149-home.html` (SHA-256: `d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c`, `selected_sections_read`)
 - **Supporting Prior Pass:** `analysis/why-ladder/amdahls-law-serial-bottleneck.json`
 - **Lab Verification:** `labs/lab01_amdahls_law_serial_bottleneck.py` (`passed`)

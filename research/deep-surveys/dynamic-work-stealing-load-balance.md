@@ -1,6 +1,6 @@
 # Local Work Queues With Neighbor Stealing Beat Static Splits by 3.16x
 
-- **Domain:** `stanford-cs149-parallel-computing-concepts-research`
+- **Domain:** Stanford CS149: Parallel Computing
 - **Primary Source:** `raw-material/sources/stanford-cs149-home.html` (SHA-256: `d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c`, `selected_sections_read`)
 - **Supporting Prior Pass:** `analysis/why-ladder/dynamic-work-stealing-load-balance.json`
 - **Lab Verification:** `labs/lab05_dynamic_work_stealing_load_balance.py` (`passed`)

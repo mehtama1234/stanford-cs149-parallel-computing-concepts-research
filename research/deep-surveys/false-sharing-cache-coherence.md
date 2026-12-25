@@ -1,6 +1,6 @@
 # Shared 64-Byte Cache Lines Serialize Eight Lock-Free Threads
 
-- **Domain:** `stanford-cs149-parallel-computing-concepts-research`
+- **Domain:** Stanford CS149: Parallel Computing
 - **Primary Source:** `raw-material/sources/stanford-cs149-home.html` (SHA-256: `d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c`, `selected_sections_read`)
 - **Supporting Prior Pass:** `analysis/why-ladder/false-sharing-cache-coherence.json`
 - **Lab Verification:** `labs/lab04_false_sharing_cache_coherence.py` (`passed`)

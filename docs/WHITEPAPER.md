@@ -1,14 +1,14 @@
 # Parallel Speed Hits Six Measurable Hardware Ceilings Before Core Counts Do
 
-- **Domain:** `stanford-cs149-parallel-computing-concepts-research`
+- **Domain:** Stanford CS149: Parallel Computing
 - **Primary Source:** `raw-material/sources/stanford-cs149-home.html` (SHA-256: `d23b6d1b7b573cc0b2e9b69797c9d8ef7d22ebfe1363f75e3f939b17423c202c`, `selected_sections_read`)
-- **Grounded In:** `research/deep-surveys/*.md` (6 surveys) & `labs/lab01`–`lab06` (`data/exports/lab-verification-results.json`)
+- **Grounded In:** `research/deep-surveys/*.md` & `labs/lab01`–`lab06` (`data/exports/lab-verification-results.json`)
 - **Review Status:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 **Why** does running a program on 64 or 1,000 processor cores often deliver only a small fraction of the promised speedup?
 
-## Executive Summary
-Adding more processor cores only multiplies speed when every core stays fed with independent, balanced, unblocked work. Across Stanford CS149's six core mechanisms and six deterministic verification labs (`6/6 passed`), parallel speed is governed by two fundamental limits: **`waiting_or_movement`** (cores sitting idle behind serial code, memory fetches, cache-line bouncing, network borders, or uneven chunks) and **`boundary_constraint`** (shared instruction decoders forcing lockstep lanes to mask off diverging paths).
+## Why Extra Cores Only Multiply Speed When Work Stays Unblocked
+Adding more processor cores only multiplies speed when every core stays fed with independent, balanced, unblocked work. Across Stanford CS149's core mechanisms and deterministic simulation experiments, parallel speed is governed by two fundamental limits: **`waiting_or_movement`** (cores sitting idle behind serial code, memory fetches, cache-line bouncing, network borders, or uneven chunks) and **`boundary_constraint`** (shared instruction decoders forcing lockstep lanes to mask off diverging paths).
 
 ## 1. The Serial Ceiling: Amdahl's Law (`lab01`)
 When a fixed job has a serial fraction $s$ that must run on one core, total runtime is $T(P) = s + (1 - s)/P$ and speedup never reaches $1/s$.
@@ -38,7 +38,7 @@ Static equal-count splits wait for the slowest chunk, while a single shared queu
 A GPU streaming multiprocessor keeps dozens of warp contexts resident in a large on-chip register file and switches to a ready warp in one clock cycle whenever the active warp stalls on main memory.
 - **Verified numbers:** Holding $2$ resident warps yields only $9.5\%$ math-unit utilization, while $24$ resident warps reach $100\%$. Raising register demand per thread hits a cliff at $128$ registers/thread: resident warps drop from $21$ (at $96$ registers, $100\%$ utilization) to $16$ ($76.2\%$ utilization), and down to $8$ warps ($38.1\%$ utilization) at $256$ registers/thread.
 
-## Summary Verification Matrix
+## Measured Hardware Thresholds Across All Six Mechanisms
 | Mechanism | Lab | Key Verified Result | Fundamental Limit |
 | :--- | :--- | :--- | :--- |
 | Serial fraction | `lab01` | $P=64 \to 8.77\times$, $P=1000 \to 9.91\times$ ($s=0.10$) | `waiting_or_movement` |
